@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "c7pl-private-75d54"
+  },
+  "targets": {
+    "c7pl-private-75d54": {
+      "hosting": {
+        "admin": [
+          "c7pl-admin-75d54"
+        ],
+        "player": [
+          "c7pl-player-75d54"
+        ]
+      }
+    }
+  }
+}

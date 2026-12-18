@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: c7pl-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix functions
+    startCommand: npm start --prefix functions
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_SECRET
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

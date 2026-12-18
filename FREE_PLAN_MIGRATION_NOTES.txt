@@ -1,0 +1,20 @@
+C7PL FREE FIREBASE MIGRATION PACK
+
+This pack preserves the existing Admin and Player pages and adds a direct Firebase Auth/Firestore helper module. It is a migration foundation, NOT a completed replacement for the existing /api backend.
+
+IMPORTANT CURRENT LIMITATIONS
+- Existing Admin and Player pages still call /api/... endpoints.
+- The current Cloud Function backend cannot be deployed on Spark.
+- Do not remove the functions folder yet; it is retained as source reference only.
+- Do not deploy the current firebase.json expecting API features to work.
+- Do not replace Firestore Rules with public read/write rules.
+- Existing appData/main is preserved; no migration script writes to it.
+
+Added files
+- shared/firebase-free.js: Firebase Authentication helpers, player profile helpers and realtime group-message helpers.
+- shared/firebase-free-loader.html: SDK script tags.
+
+NEXT REQUIRED INTEGRATION
+The page code must be migrated endpoint-by-endpoint from fetch('/api/...') to C7PLFree/Auth/Firestore. Admin privileges must be granted only through a trusted owner-controlled process; never trust a role supplied by a browser. Firestore rules must enforce group membership, owner authorization, and allowed fields. The current rules block user profile writes, so the new helpers will need matching carefully secured rules before profile updates/registration can succeed.
+
+No deployment has been performed. No changes have been made to the live Firestore database.
