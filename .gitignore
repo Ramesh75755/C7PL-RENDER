@@ -2,3 +2,9 @@
 functions/.env
 .env
 *.log
+node_modules/
+.env
+.env.*
+!.env.example
+service-account.json
+*-firebase-adminsdk-*.json
