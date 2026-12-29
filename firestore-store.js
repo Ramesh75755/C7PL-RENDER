@@ -1,4 +1,4 @@
-const { createFirestore } = require("./firestore");
+﻿const { createFirestore } = require("./firestore");
 
 const firestore = createFirestore();
 const document = firestore.doc("appData/main");
@@ -32,28 +32,6 @@ async function loadDatabase(seed) {
   return data;
 }
 
-async function listCommunityPosts(limit = 60) {
-  const snap = await firestore.collection("communityPosts").orderBy("createdAt", "desc").limit(limit).get();
-  return snap.docs.map(doc => doc.data());
-}
-
-async function createCommunityPost(post) {
-  await firestore.collection("communityPosts").doc(post.id).set(post);
-}
-
-async function deleteCommunityPost(postId) {
-  await firestore.collection("communityPosts").doc(postId).delete();
-}
-
-async function listGroupMessages(groupId, limit = 100) {
-  const snap = await firestore.collection("groupMessages").doc(groupId).collection("messages").orderBy("createdAt", "asc").limit(limit).get();
-  return snap.docs.map(doc => doc.data());
-}
-
-async function createGroupMessage(groupId, message) {
-  await firestore.collection("groupMessages").doc(groupId).collection("messages").doc(message.id).set(message);
-}
-
 function saveDatabase(db) {
   const snapshot = JSON.parse(JSON.stringify(db));
 
@@ -68,4 +46,4 @@ function saveDatabase(db) {
   return writeQueue;
 }
 
-module.exports = { loadDatabase, saveDatabase, listCommunityPosts, createCommunityPost, deleteCommunityPost, listGroupMessages, createGroupMessage };
+module.exports = { loadDatabase, saveDatabase };

@@ -1,4 +1,4 @@
-
+﻿
 require("dotenv").config();
 
 const express = require("express");
@@ -6,20 +6,13 @@ const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
-const { loadDatabase, saveDatabase, listCommunityPosts, createCommunityPost, deleteCommunityPost, listGroupMessages, createGroupMessage } = require("./firestore-store");
+const { loadDatabase, saveDatabase } = require("./firestore-store");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-// Serve the original C7PL pages locally; keep the same /api routes.
-app.use("/admin", express.static(path.join(__dirname, "..", "admin")));
-app.use(express.static(path.join(__dirname, "..", "player")));
-app.get("/", (req, res) => res.sendFile(path.join(__dirname, "..", "player", "index.html")));
-app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "..", "admin", "index.html")));
-app.get("/player", (req, res) => res.sendFile(path.join(__dirname, "public", "player.html")));
-
 const seed = {
   teams: [
     { code: "GL", name: "God Like", captain: "Sutirtha Patra" },
@@ -30,16 +23,7 @@ const seed = {
   players: [],
   matches: [],
   audit: [],
-  loginHistory: [],
-  groups: [
-    { id: "team-GL", name: "GL Team Group", type: "team", teamCode: "GL", passwordHash: "", memberIds: [], open: false },
-    { id: "team-KBS", name: "KBS Team Group", type: "team", teamCode: "KBS", passwordHash: "", memberIds: [], open: false },
-    { id: "team-LSK", name: "LSK Team Group", type: "team", teamCode: "LSK", passwordHash: "", memberIds: [], open: false },
-    { id: "team-WK", name: "WK Team Group", type: "team", teamCode: "WK", passwordHash: "", memberIds: [], open: false },
-    { id: "all-captains", name: "All Captains Group", type: "captains", passwordHash: "", memberIds: [], open: false },
-    { id: "all-players", name: "All Players + Owner", type: "all", passwordHash: "", memberIds: [], open: true },
-    { id: "community", name: "Player Community", type: "community", passwordHash: "", memberIds: [], open: true }
-  ]
+  loginHistory: []
 };
 
 let db;
@@ -75,7 +59,7 @@ function tokenFor(payload) {
     throw new Error("JWT_SECRET is missing in .env");
   }
   return jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: "30d"
+    expiresIn: "12h"
   });
 }
 
@@ -141,14 +125,10 @@ function playerStats(p) {
   const balls = list.reduce(
     (s, x) => s + Number(x.ballsFaced || 0), 0
   );
-  const fours = list.reduce((s, x) => s + Number(x.fours || 0), 0);
-  const sixes = list.reduce((s, x) => s + Number(x.sixes || 0), 0);
 
   return {
     totalRuns: runs,
     totalWickets: wickets,
-    totalFours: fours,
-    totalSixes: sixes,
     ballsFaced: balls,
     strikeRate: balls
       ? Number((runs * 100 / balls).toFixed(2))
@@ -285,14 +265,13 @@ app.post("/api/auth/register", asyncRoute(async (req, res) => {
     email,
     teamCode,
     passwordHash: await bcrypt.hash(password, 10),
-    status: "ACTIVE",
+    status: "PENDING",
     role: ["Batter", "Bowler", "All-rounder"].includes(req.body.role)
       ? req.body.role : "Batter",
     performances: [],
     createdAt: new Date().toISOString(),
     photo: "",
-    jersey: "",
-    rank: 0
+    jersey: ""
   };
 
   db.players.push(player);
@@ -301,7 +280,7 @@ app.post("/api/auth/register", asyncRoute(async (req, res) => {
 
   res.status(201).json({
     ok: true,
-    message: "Registration successful! You can sign in now."
+    message: "Registration submitted. Wait for Owner approval."
   });
 }));
 
@@ -363,8 +342,12 @@ app.post("/api/auth/login", asyncRoute(async (req, res) => {
     }
 
     if (player.status !== "ACTIVE") {
-      player.status = "ACTIVE";
-      await save();
+      await recordLogin(
+        { ...player, role: "player" }, req, false
+      );
+      return res.status(403).json({
+        error: "Your account is pending Owner approval."
+      });
     }
 
     const user = {
@@ -409,60 +392,6 @@ app.get("/api/dashboard", auth, ownerOnly, (_, res) => {
   });
 });
 
-// GROUP MANAGEMENT — Owner controls group passwords and membership.
-function defaultGroups() {
-  return seed.groups.map(group => ({ ...group }));
-}
-
-function groupMembers(group) {
-  const active = db.players.filter(p => p.status === "ACTIVE");
-  let automatic = [];
-  if (group.type === "team") automatic = active.filter(p => p.teamCode === group.teamCode);
-  else if (group.type === "captains") {
-    const captainNames = db.teams.map(t => clean(t.captain).toLowerCase());
-    automatic = active.filter(p => captainNames.includes(clean(p.name).toLowerCase()));
-  } else if (group.type === "all" || group.type === "community") automatic = active;
-  const extra = active.filter(p => (group.memberIds || []).includes(p.id));
-  return [...new Map([...automatic, ...extra].map(p => [p.id, p])).values()];
-}
-
-app.get("/api/groups", auth, ownerOnly, (req, res) => {
-  if (!Array.isArray(db.groups)) db.groups = defaultGroups();
-  res.json({ groups: db.groups.map(g => ({
-    id: g.id, name: g.name, type: g.type, teamCode: g.teamCode || "",
-    open: !!g.open, memberIds: g.memberIds || [],
-    members: groupMembers(g).map(p => ({ id: p.id, name: p.name, teamCode: p.teamCode }))
-  })) });
-});
-
-app.put("/api/groups/:id", auth, ownerOnly, asyncRoute(async (req, res) => {
-  if (!Array.isArray(db.groups)) db.groups = defaultGroups();
-  const group = db.groups.find(g => g.id === req.params.id);
-  if (!group) return res.status(404).json({ error: "Group not found." });
-  const memberIds = Array.isArray(req.body.memberIds) ? req.body.memberIds.map(String) : (group.memberIds || []);
-  const validIds = new Set(db.players.filter(p => p.status === "ACTIVE").map(p => p.id));
-  group.memberIds = memberIds.filter(id => validIds.has(id));
-  if (group.type === "team" || group.type === "captains" || group.type === "all" || group.type === "community") {
-    // Core membership is derived from team/captain/all-player rules; explicit additions are retained for extra access.
-  }
-  if (typeof req.body.password === "string" && req.body.password.length) {
-    if (group.open) return res.status(400).json({ error: "This group does not use a password." });
-    if (req.body.password.length < 6) return res.status(400).json({ error: "Group password must be at least 6 characters." });
-    group.passwordHash = await bcrypt.hash(req.body.password, 10);
-  }
-  log("GROUP_UPDATED", group.name);
-  await save();
-  res.json({ ok: true, message: "Group settings saved." });
-}));
-
-// Player-visible read-only league information.
-app.get("/api/player/points", auth, playerOnly, (_, res) => {
-  res.json({ points: pointsTable() });
-});
-app.get("/api/player/matches", auth, playerOnly, (_, res) => {
-  res.json({ matches: db.matches });
-});
-
 // PLAYER PROFILE
 app.get("/api/player/me", auth, playerOnly, (req, res) => {
   const p = findPlayer(req.user.id);
@@ -487,115 +416,6 @@ app.get("/api/player/me", auth, playerOnly, (req, res) => {
     )
   });
 });
-
-// PLAYER PERFORMANCE ENTRY. A player can submit their own match figures.
-app.post("/api/player/performance", auth, playerOnly, asyncRoute(async (req, res) => {
-  const p = findPlayer(req.user.id);
-  if (!p || p.status !== "ACTIVE") return res.status(403).json({ error: "Account unavailable." });
-  const n = key => Number(req.body[key] || 0);
-  const runs = n("runs"), wickets = n("wickets"), fours = n("fours"), sixes = n("sixes"), ballsFaced = n("ballsFaced");
-  const values = { runs, wickets, fours, sixes, ballsFaced };
-  if (Object.values(values).some(v => !Number.isInteger(v) || v < 0)) return res.status(400).json({ error: "Stats must be non-negative whole numbers." });
-  if (runs > 500 || wickets > 10 || fours > 50 || sixes > 50 || ballsFaced > 500) return res.status(400).json({ error: "One or more values are too high." });
-  if (fours * 4 + sixes * 6 > runs) return res.status(400).json({ error: "Runs cannot be less than runs scored from fours and sixes." });
-  if (fours + sixes > ballsFaced) return res.status(400).json({ error: "Fours and sixes cannot exceed balls faced." });
-  const entry = { id: id(), date: new Date().toISOString(), matchLabel: clean(req.body.matchLabel).slice(0,80) || "Practice / Match", runs, wickets, fours, sixes, ballsFaced };
-  p.performances = Array.isArray(p.performances) ? p.performances : [];
-  p.performances.push(entry);
-  await save();
-  res.status(201).json({ message: "Performance added.", entry, stats: playerStats(p) });
-}));
-
-// PLAYER SELF PROFILE UPDATE (players may edit only their display name and jersey)
-app.patch("/api/player/me", auth, playerOnly, asyncRoute(async (req, res) => {
-  const p = findPlayer(req.user.id);
-  if (!p || p.status !== "ACTIVE") return res.status(403).json({ error: "Account unavailable." });
-  if (req.body.name !== undefined) {
-    const name = clean(req.body.name);
-    if (name.length < 2 || name.length > 60) return res.status(400).json({ error: "Name must be 2–60 characters." });
-    p.name = name;
-  }
-  if (req.body.jersey !== undefined) {
-    const jersey = clean(req.body.jersey);
-    if (jersey && !/^\d{1,3}$/.test(jersey)) return res.status(400).json({ error: "Jersey number must be 1–3 digits." });
-    p.jersey = jersey;
-  }
-  await save();
-  const { passwordHash, ...safe } = p;
-  res.json({ player: safe });
-}));
-
-// Public to signed-in players: league-wide player directory and batting/bowling rankings.
-app.get("/api/players/leaderboard", auth, asyncRoute(async (req, res) => {
-  if (req.user.role === "player") {
-    const me = findPlayer(req.user.id);
-    if (!me || me.status !== "ACTIVE") return res.status(403).json({ error: "Active player access required." });
-  } else if (req.user.role !== "owner") return res.status(403).json({ error: "Access denied." });
-  const players = db.players.filter(p => p.status === "ACTIVE").map(p => {
-    const stats = playerStats(p);
-    return { id:p.id, name:p.name, teamCode:p.teamCode, role:p.role, jersey:p.jersey || "", rank:Number(p.rank || 0), ...stats };
-  });
-  const byRuns = [...players].sort((a,b)=>b.totalRuns-a.totalRuns || b.strikeRate-a.strikeRate);
-  const byWickets = [...players].sort((a,b)=>b.totalWickets-a.totalWickets || b.matches-a.matches);
-  players.forEach(p => { p.runsRank = byRuns.findIndex(x => x.id === p.id) + 1; p.wicketsRank = byWickets.findIndex(x => x.id === p.id) + 1; });
-  const me = players.find(p => p.id === req.user.id);
-  res.json({ players, myRunsRank: me?.runsRank || null, myWicketsRank: me?.wicketsRank || null, totalPlayers: players.length, totalRuns: players.reduce((n,p)=>n+p.totalRuns,0), totalWickets: players.reduce((n,p)=>n+p.totalWickets,0), runsRanking: byRuns, wicketsRanking: byWickets });
-}));
-
-// Player group access: team membership is automatic; other protected groups require owner-granted membership + password.
-app.get("/api/player/groups", auth, playerOnly, (req,res) => {
-  const p=findPlayer(req.user.id);
-  if(!p || p.status!=="ACTIVE") return res.status(403).json({error:"Active player access required."});
-  if(!Array.isArray(db.groups)) db.groups=defaultGroups();
-  const groups=db.groups.map(g=>{
-    const isMember=groupMembers(g).some(x=>x.id===p.id);
-    return {id:g.id,name:g.name,type:g.type,open:!!g.open,isMember,requiresPassword:!g.open};
-  });
-  res.json({groups});
-});
-
-app.post("/api/player/groups/:id/join", auth, playerOnly, asyncRoute(async(req,res)=>{
-  const p=findPlayer(req.user.id);
-  if(!p || p.status!=="ACTIVE") return res.status(403).json({error:"Active player access required."});
-  if(!Array.isArray(db.groups)) db.groups=defaultGroups();
-  const g=db.groups.find(x=>x.id===req.params.id);
-  if(!g) return res.status(404).json({error:"Group not found."});
-  const automatic=(g.type==="team" && p.teamCode===g.teamCode) || (g.type==="captains" && db.teams.some(t=>t.captain.toLowerCase()===p.name.toLowerCase())) || g.type==="all" || g.type==="community";
-  const granted=(g.memberIds||[]).includes(p.id);
-  if(!automatic && !granted) return res.status(403).json({error:"Owner has not granted access to this group."});
-  if(!g.open && !(await bcrypt.compare(String(req.body.password||""),g.passwordHash||""))) return res.status(401).json({error:"Group password is incorrect."});
-  res.json({ok:true,group:{id:g.id,name:g.name}});
-}));
-
-// PLAYER GROUP CHAT — Firestore-backed, refreshed every 2 seconds by the client.
-function playerCanAccessGroup(player, group) {
-  if (!player || !group) return false;
-  const automatic = (group.type === "team" && player.teamCode === group.teamCode) ||
-    (group.type === "captains" && db.teams.some(t => String(t.captain || "").toLowerCase() === String(player.name || "").toLowerCase())) ||
-    group.type === "all" || group.type === "community";
-  return automatic || (group.memberIds || []).includes(player.id);
-}
-
-app.get("/api/player/groups/:id/messages", auth, playerOnly, asyncRoute(async (req, res) => {
-  const player = findPlayer(req.user.id);
-  if (!player || player.status !== "ACTIVE") return res.status(403).json({ error: "Active player access required." });
-  const group = (db.groups || defaultGroups()).find(g => g.id === req.params.id);
-  if (!group || !playerCanAccessGroup(player, group)) return res.status(403).json({ error: "You do not have access to this group." });
-  const messages = await listGroupMessages(group.id, 100);
-  res.json({ messages });
-}));
-
-app.post("/api/player/groups/:id/messages", auth, playerOnly, asyncRoute(async (req, res) => {
-  const player = findPlayer(req.user.id);
-  if (!player || player.status !== "ACTIVE") return res.status(403).json({ error: "Active player access required." });
-  const group = (db.groups || defaultGroups()).find(g => g.id === req.params.id);
-  if (!group || !playerCanAccessGroup(player, group)) return res.status(403).json({ error: "You do not have access to this group." });
-  const messageText = clean(req.body.message).slice(0, 1000);
-  if (!messageText) return res.status(400).json({ error: "Message cannot be empty." });
-  const message = { id: id(), groupId: group.id, playerId: player.id, authorName: player.name, teamCode: player.teamCode, message: messageText, createdAt: new Date().toISOString() };
-  await createGroupMessage(group.id, message);
-  res.status(201).json({ ok: true, message });
-}));
 
 // CREATE PLAYER
 app.post("/api/players", auth, ownerOnly,
@@ -634,8 +454,7 @@ asyncRoute(async (req, res) => {
     performances: [],
     createdAt: new Date().toISOString(),
     photo: "",
-    jersey: clean(req.body.jersey),
-    rank: 0
+    jersey: clean(req.body.jersey)
   };
 
   db.players.push(p);
@@ -692,14 +511,6 @@ asyncRoute(async (req, res) => {
 
   if (req.body.jersey !== undefined) {
     p.jersey = clean(req.body.jersey);
-  }
-
-  if (req.body.rank !== undefined) {
-    const rank = Number(req.body.rank);
-    if (!Number.isInteger(rank) || rank < 0) {
-      return res.status(400).json({ error: "Rank must be a non-negative whole number." });
-    }
-    p.rank = rank;
   }
 
   if (
@@ -807,11 +618,13 @@ asyncRoute(async (req, res) => {
 app.post("/api/matches", auth, ownerOnly,
 asyncRoute(async (req, res) => {
   const { teamA, teamB } = req.body;
+  const winner = req.body.winner || null;
 
   if (
     teamA === teamB ||
     !db.teams.some(t => t.code === teamA) ||
-    !db.teams.some(t => t.code === teamB)
+    !db.teams.some(t => t.code === teamB) ||
+    (winner && winner !== teamA && winner !== teamB)
   ) {
     return res.status(400).json({
       error: "Select two different teams."
@@ -830,9 +643,13 @@ asyncRoute(async (req, res) => {
     teamA,
     teamB,
     maxOvers,
-    status: "UPCOMING",
+    session: Math.max(1, Math.min(4, Number(req.body.session) || 1)),
+    sessionLabel: `${Math.max(1, Math.min(4, Number(req.body.session) || 1))}${({1:"st",2:"nd",3:"rd",4:"th"})[Math.max(1, Math.min(4, Number(req.body.session) || 1))]} Session`,
+    matchType: req.body.matchType === "TEST" ? "TEST" : "NORMAL",
+    stage: ["LEAGUE", "SEMI_FINAL", "FINAL"].includes(req.body.stage) ? req.body.stage : "LEAGUE",
+    status: winner ? "COMPLETED" : "UPCOMING",
     innings: [],
-    result: null,
+    result: winner,
     activeInnings: 0
   };
 
@@ -1165,73 +982,10 @@ app.get("/api/points", auth, ownerOnly, (_, res) => {
   res.json(pointsTable());
 });
 
-// COMMUNITY GROUP: all active players and the owner can view posts.
-app.get("/api/community/posts", auth, asyncRoute(async (req, res) => {
-  if (req.user.role === "player") {
-    const player = findPlayer(req.user.id);
-    if (!player || player.status !== "ACTIVE") {
-      return res.status(403).json({ error: "Active player access required." });
-    }
-  } else if (req.user.role !== "owner") {
-    return res.status(403).json({ error: "Community access denied." });
-  }
-  const posts = await listCommunityPosts(60);
-  res.json({ posts });
-}));
-
-app.post("/api/community/posts", auth, playerOnly, asyncRoute(async (req, res) => {
-  const player = findPlayer(req.user.id);
-  if (!player || player.status !== "ACTIVE") {
-    return res.status(403).json({ error: "Active player access required." });
-  }
-  const text = clean(req.body.text).slice(0, 1200);
-  let link = clean(req.body.link).slice(0, 500);
-  const image = typeof req.body.image === "string" ? req.body.image : "";
-  if (link && !/^https?:\/\//i.test(link)) {
-    return res.status(400).json({ error: "Link must start with http:// or https://" });
-  }
-  if (image && (!/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(image) || image.length > 700000)) {
-    return res.status(400).json({ error: "Image must be JPG, PNG or WebP and under 500 KB after compression." });
-  }
-  if (!text && !link && !image) {
-    return res.status(400).json({ error: "Write a post, add a link, or select an image." });
-  }
-  const post = {
-    id: id(),
-    authorId: player.id,
-    authorName: player.name,
-    teamCode: player.teamCode,
-    text,
-    link,
-    image,
-    createdAt: new Date().toISOString()
-  };
-  await createCommunityPost(post);
-  log("COMMUNITY_POST_CREATED", `${player.name} (${player.teamCode})`, "player");
-  await save();
-  res.status(201).json({ post });
-}));
-
-app.delete("/api/community/posts/:id", auth, asyncRoute(async (req, res) => {
-  const post = (await listCommunityPosts(100)).find(item => item.id === req.params.id);
-  if (!post) return res.status(404).json({ error: "Post not found." });
-  if (req.user.role !== "owner" && !(req.user.role === "player" && req.user.id === post.authorId)) {
-    return res.status(403).json({ error: "You cannot delete this post." });
-  }
-  await deleteCommunityPost(req.params.id);
-  if (req.user.role === "owner") log("COMMUNITY_POST_DELETED", req.params.id);
-  await save();
-  res.json({ ok: true });
-}));
-
-// API 404 / WEBSITE FALLBACK
-app.use((req, res) =>
-  req.path.startsWith("/api/")
-    ? res.status(404).json({ error: "API not found." })
-    : res.sendFile(
-        path.join(__dirname, "..", "player", "index.html")
-      )
-);
+// API 404
+app.use((req, res) => {
+  res.status(404).json({ error: "API not found." });
+});
 
 // ERROR HANDLER
 app.use((err, req, res, next) => {
@@ -1244,13 +998,25 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Firebase Functions entry: initialize Firestore once, then serve Express.
+// Initialize database once per running function instance
 let initializationPromise;
+
 async function initialize() {
-  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET secret is missing.");
   if (!initializationPromise) {
-    initializationPromise = loadDatabase(seed).then(data => { db = data; console.log("C7PL Firestore initialized", { teams: db.teams.length, players: db.players.length, matches: db.matches.length }); }).catch(error => { initializationPromise = null; throw error; });
+    initializationPromise = loadDatabase(seed).then((data) => {
+      db = data;
+      console.log("Firestore database loaded.");
+      console.log("Teams:", db.teams.length);
+      console.log("Players:", db.players.length);
+      console.log("Matches:", db.matches.length);
+    }).catch((error) => {
+      initializationPromise = null;
+      throw error;
+    });
   }
+
   return initializationPromise;
 }
+
 module.exports = { app, initialize };
+

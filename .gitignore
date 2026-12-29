@@ -1,10 +1,44 @@
-**/node_modules/
-functions/.env
 .env
-*.log
 node_modules/
-.env
-.env.*
+data/db.backup.json
+data/db.json
+
+*firebase-adminsdk*.json
+
+# Firebase local cache
+.firebase/
+
+# Firestore backups and database
+data/firestore-backup-*.json
+data/*.backup.json
+
+# Firebase credentials and secrets
+*firebase-adminsdk*.json
+service-account*.json
+.env*
 !.env.example
-service-account.json
-*-firebase-adminsdk-*.json
+*.jks
+*.keystore
+
+# Local backups
+C7PL_BACKUP_*/
+C7PL_EMERGENCY_BACKUP/
+
+# Temporary migration and backup scripts
+backup-firestore.js
+check-firestore.js
+merge-player.js
+migrate-firestore.js
+
+# Old backup copies
+*.backup
+*.backup.js
+*.before-*
+*.bak
+index-source.txt
+
+# Local emergency backups
+C7PL_BACKUP_*/
+C7PL_EMERGENCY_BACKUP/
+
+public/*.backup.html
