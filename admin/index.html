@@ -1,802 +1,1357 @@
 
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C7PL 3.0 • League Console</title>
-<style>
-:root{--ink:#35463e;--muted:#77867b;--sage:#dce5d1;--sage2:#edf0df;--cream:#f5f1df;--gold:#c6a86b;--deep:#34483d;--line:#d6ddcb;--white:#fffdf5;--red:#a34f4a;--green:#587b5b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-button{touch-action:manipulation}
-body{margin:0;background:linear-gradient(135deg,#e8eddf,#d2dfcf 48%,#f4f0dd);color:var(--ink);font:14px "Segoe UI",Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}
-button:active{transform:scale(.98)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9b8150;outline-offset:2px}
-button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#e2c98e,#b89555);color:#27372f;font-weight:800;cursor:pointer;box-shadow:0 5px 14px #68765b22}
-button.alt{background:#edf1e4;color:#3b5143;border:1px solid #cbd5c5;box-shadow:none}
-button.red{background:#f4e1db;color:#8e403b;border:1px solid #e6c6bd;box-shadow:none}
-button.green{background:#dce9d8;color:#3f6947;border:1px solid #c4d9c0;box-shadow:none}
-.hidden{display:none!important}
-header{position:sticky;top:0;z-index:5;background:#f7f5e9eF;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100vw - 1180px)/2));display:flex;justify-content:space-between;align-items:center}
-.brand{display:flex;align-items:center;gap:12px}
-.crest{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#e5d39d,#b9a66e);display:grid;place-items:center;font-weight:1000;color:#304237}
-.brand small{display:block;letter-spacing:.2em;color:var(--muted);font-size:9px;margin-top:3px}
-main{max-width:1180px;margin:22px auto;padding:0 16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
-.tabs button{background:#f7f6eb;color:#526458;border:1px solid #d3ddcc;box-shadow:none}
-.tabs button.active{background:var(--deep);color:#f5f0dd;border-color:var(--deep)}
-.panel,.card{background:linear-gradient(145deg,#fbfaef,#eaf0e3);border:1px solid #d1dac9;border-radius:20px;padding:18px;margin-bottom:15px;box-shadow:0 12px 35px #4a60451a}
-.panel h3{margin:0 0 14px;color:#657c60;letter-spacing:.09em;font-size:13px}
-.muted{color:var(--muted)}
-label{display:block;color:#657367;font-size:12px;margin:10px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #cbd6c8;border-radius:11px;background:#fffef8;color:#33443a;outline-color:#b9a36e}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
-.stat{padding:15px;border:1px solid #d5ddce;background:#f9f8ed;border-radius:15px}
-.stat b{display:block;font-size:25px;color:#657d5c}
-.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.row>div{flex:1;min-width:140px}
-.match,.player{padding:14px;border:1px solid #d3ddcf;border-radius:15px;background:#f9f8ed;margin:10px 0}
-.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.score{font-size:24px;font-weight:900;color:#9b8150;margin:8px 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.notice{padding:9px 11px;border-radius:10px;background:#e7eddf;border:1px solid #d4dfce;color:#657568;font-size:12px}
-.badge{font-size:10px;font-weight:900;letter-spacing:.08em;padding:5px 8px;border-radius:20px;background:#e3eadd;color:#54724f}
-.badge.pending{background:#f4ecd5;color:#92733c}
-.badge.blocked{background:#f4dfda;color:#9a514b}
-table{width:100%;border-collapse:collapse;min-width:580px}
-th,td{text-align:left;padding:11px;border-bottom:1px solid #dbe1d5}
-th{color:#718366;font-size:11px;letter-spacing:.1em}
-.scroll{overflow:auto}
-.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.authwrap{min-height:100vh;display:grid;place-items:center;padding:20px}
-.authcard{width:min(440px,100%);background:#f8f7eb;border:1px solid #cdd8c8;border-radius:22px;padding:25px;box-shadow:0 25px 65px #41544025}
-.authcard h2{text-align:center;color:#465e4a}
-.authcard p{text-align:center}
-.authcard form button{width:100%;margin-top:16px}
-.authswitch{display:flex;gap:8px;margin:12px 0}
-.authswitch button{flex:1}
-.status{min-height:20px;color:#9a514b;font-size:12px;margin-top:8px}
-#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(150deg,#e7ecdd,#cddbc9 60%,#f1ead4);transition:opacity .5s}
-.introbox{text-align:center;color:#536c52;animation:float 2s ease-in-out infinite alternate}
-.introbox b{display:block;font-size:clamp(45px,10vw,86px);letter-spacing:.12em;color:#b19760;text-shadow:0 6px 22px #647c4a30}
-.introbox small{letter-spacing:.3em}
-@keyframes float{to{transform:translateY(-9px) scale(1.02)}}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}header{padding:12px}.panel{padding:14px}}
-.owner-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;position:relative;z-index:8}
-.nav-overview,.nav-menu-trigger{min-height:45px;border-radius:13px;padding:11px 20px;font-weight:900}
-.nav-overview{background:#34483d;color:#fffdf5;border:1px solid #34483d}
-.nav-overview.active{background:#34483d;color:#fffdf5}
-.nav-menu-wrap{position:relative;margin-left:auto}
-.nav-menu-trigger{min-width:94px;display:flex;align-items:center;justify-content:center;gap:8px;background:#34483d;color:#fffdf5;border:1px solid #34483d;font-size:25px;padding:8px 14px}
-.nav-menu-trigger span{font-size:13px}
-.nav-menu-wrap .tabs{position:absolute;right:0;top:calc(100% + 9px);width:min(290px,88vw);display:flex;flex-direction:column;gap:7px;padding:12px;margin:0;background:#f7f6eb;border:1px solid #d3ddcc;border-radius:16px;box-shadow:0 15px 35px #26382b30;animation:menuOpen .18s ease-out}
-.nav-menu-wrap .tabs button{width:100%;text-align:left}
-.nav-menu-wrap .tabs.hidden{display:none!important}
-@keyframes menuOpen{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:600px){.owner-navigation{width:100%}.nav-overview{flex:1}}
+require("dotenv").config();
 
-.community-post{border:1px solid #d3ddcc;border-radius:14px;padding:14px;margin:12px 0;background:#fffdf5;overflow-wrap:anywhere}
-.community-post img{display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px}
-.community-meta{font-size:12px;color:#68776b;margin-bottom:8px}
-.community-form textarea{width:100%;min-height:90px;padding:12px;border:1px solid #cbd6c6;border-radius:12px;font:inherit}
-.community-form input{margin:6px 0 12px}
+const express = require("express");
+const cors = require("cors");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const path = require("path");
+const { loadDatabase, saveDatabase } = require("./firestore-store");
 
-</style>
-</head>
-<body>
-<div id="intro">
- <div class="introbox">
-  <b>C7PL 3.0</b>
-  <small>CLASS 7 PREMIUM LEAGUE</small>
-  <p class="muted">A softer league experience</p>
- </div>
-</div>
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
 
-<section id="auth" class="authwrap hidden">
- <div class="authcard">
-  <div class="brand" style="justify-content:center">
-   <div class="crest">C7</div>
-   <div><b>C7PL 3.0</b><small>PLAYER & OWNER PORTAL</small></div>
-  </div>
-  <div class="authswitch">
-   <button class="alt" id="showLogin">LOGIN</button>
-   <button class="alt" id="showRegister">PLAYER REGISTER</button>
-  </div>
-  <form id="loginForm">
-   <h2>Welcome Back</h2>
-   <p class="muted">Sign in to your league account</p>
-   <label>Email</label><input id="loginEmail" type="email" required>
-   <label>Password</label><input id="loginPassword" type="password" required>
-   <button>SIGN IN</button>
-  </form>
-  <form id="registerForm" class="hidden">
-   <h2>Join C7PL</h2>
-   <p class="muted">Your account needs Owner approval</p>
-   <label>Full Name</label><input id="regName" required>
-   <label>Email</label><input id="regEmail" type="email" required>
-   <label>Playing Role</label>
-   <select id="regRole"><option>Batter</option><option>Bowler</option><option>All-rounder</option></select>
-   <label>Team</label>
-   <select id="regTeam">
-    <option value="GL">God Like (GL)</option>
-    <option value="KBS">Knight Bullet Squad (KBS)</option>
-    <option value="LSK">Lion Super King (LSK)</option>
-    <option value="WK">King Warrior (WK)</option>
-   </select>
-   <label>Password (8+ characters)</label><input id="regPassword" type="password" minlength="8" required>
-   <button>SUBMIT REGISTRATION</button>
-  </form>
-  <div id="authStatus" class="status"></div>
- </div>
-</section>
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+const seed = {
+  teams: [
+    { code: "GL", name: "God Like", captain: "Sutirtha Patra" },
+    { code: "KBS", name: "Knight Bullet Squad", captain: "Anupam Pal" },
+    { code: "LSK", name: "Lion Super King", captain: "Shatadru Ojha" },
+    { code: "WK", name: "King Warrior", captain: "Subham Jana" }
+  ],
+  players: [],
+  matches: [],
+  communityPosts: [],
+  audit: [],
+  loginHistory: []
+};
 
-<div id="app" class="hidden">
-<header>
- <div class="brand"><div class="crest">C7</div><div><b>C7PL 3.0</b><small id="headerRole">LEAGUE CONSOLE</small></div></div>
- <button class="alt" id="logout">LOG OUT</button>
-</header>
-<main>
-<div class="owner-navigation">
- <button type="button" class="nav-overview active" data-tab="overview">Overview</button>
- <div class="nav-menu-wrap">
-  <button type="button" id="menuToggle" class="nav-menu-trigger" aria-label="More options" aria-expanded="false">⋮ <span>More</span></button>
-  <nav class="tabs hidden" id="ownerTabs" aria-label="Admin sections">
-   <button data-tab="players">Player Management</button>
-   <button data-tab="users">User Management</button>
-   <button data-tab="matches">Match Management</button>
-   <button data-tab="teams">Teams & Captains</button>
-   <button data-tab="points">Points Table</button>
-   <button data-tab="history">Login History</button>
-    <button data-tab="groups">Group Management</button>
-    <button data-tab="communityAdmin">Community Posts</button>
-  </nav>
- </div>
-</div>
+let db;
 
-<section id="overview" class="tab">
- <div class="panel"><h3>LEAGUE OVERVIEW</h3><div id="stats" class="grid"></div></div>
- <div class="panel"><h3>RECENT MATCHES</h3><div id="recent"></div></div>
-</section>
-<section id="players" class="tab hidden">
- <div class="panel">
-  <h3>CREATE PLAYER ACCOUNT</h3>
-  <div class="formgrid">
-   <div><label>Player Name</label><input id="newName"></div>
-   <div><label>Email</label><input id="newEmail" type="email"></div>
-   <div><label>Team</label><select id="newTeam"><option value="GL">God Like</option><option value="KBS">Knight Bullet Squad</option><option value="LSK">Lion Super King</option><option value="WK">King Warrior</option></select></div>
-   <div><label>Playing Role</label><select id="newRole"><option>Batter</option><option>Bowler</option><option>All-rounder</option></select></div>
-   <div><label>Temporary Password (8+ chars)</label><input id="newPassword" type="password"></div>
-  </div>
-  <div class="actions"><button id="createPlayer">CREATE PLAYER</button></div>
- </div>
- <div class="panel"><h3>PLAYER DIRECTORY</h3><div id="playersList"></div></div>
-</section>
-<section id="users" class="tab hidden"><div class="panel"><h3>REGISTRATION APPROVALS & ACCOUNT CONTROL</h3><div id="usersList"></div></div></section>
-<section id="matches" class="tab hidden">
- <div class="panel">
-  <h3>CREATE MATCH</h3>
-  <div class="row">
-   <div><label>Team A</label><select id="teamA"></select></div>
-   <div><label>Team B</label><select id="teamB"></select></div>
-   <div><label>Date</label><input id="date" type="date"></div>
-   <div><label>Overs</label><input id="overs" type="number" min="1" max="50" value="6"></div>
-   <button id="createMatch">CREATE</button>
-  </div>
- </div>
- <div class="panel"><h3>MATCH CONTROL</h3><div id="matchesList"></div></div>
-</section>
-<section id="teams" class="tab hidden"><div class="panel"><h3>TEAM & CAPTAIN MANAGEMENT</h3><div id="teamsList"></div></div></section>
-<section id="points" class="tab hidden">
- <div class="panel">
-  <h3>PREMIUM POINTS TABLE</h3>
-  <p class="muted">Win: 2 points · Tie: 1 point · Loss: 0 points. Ranking: Points first, NRR second.</p>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>RUN +/-</th><th>NRR</th></tr></thead><tbody id="pointsBody"></tbody></table></div>
- </div>
-</section>
-<section id="history" class="tab hidden"><div class="panel"><h3>LOGIN HISTORY</h3><div id="historyList"></div></div></section>
- <section id="groups" class="tab hidden">
- <div class="panel">
-  <h3>GROUP MANAGEMENT</h3>
-  <p class="muted">Manage the seven C7PL groups, group passwords and player access. Team and captain membership is calculated automatically from active player profiles.</p>
-  <div id="groupsList"><p class="muted">Loading groups...</p></div>
- </div>
-</section>
-<section id="communityAdmin" class="tab hidden"><div class="panel"><div class="top"><div><h3>PLAYER COMMUNITY — POST MODERATION</h3><p class="muted">Review all player posts. As Owner, you can delete any post from this page.</p></div><button type="button" class="alt" onclick="loadCommunityPosts('communityAdminFeed',true)">REFRESH POSTS</button></div><div id="communityAdminFeed"><p class="muted">Loading community posts...</p></div></div></section>
-<section id="playerHome" class="hidden">
- <div class="panel"><h3>PLAYER PROFILE</h3><div id="playerProfile"></div></div>
- <div class="panel"><h3>TEAM PERFORMANCE</h3><div id="playerStats"></div></div>
- <div class="panel"><h3>TEAM MATCH HISTORY</h3><div id="playerMatches"></div></div>
-  <div class="panel"><h3>PLAYER COMMUNITY GROUP</h3><p class="muted">Share text, website links and images with all C7PL players and the Owner.</p>
-   <form id="communityForm" class="community-form">
-    <label>Write a post</label><textarea id="communityText" maxlength="1200" placeholder="What's happening in C7PL?"></textarea>
-    <label>Share a link (optional)</label><input id="communityLink" type="url" placeholder="https://example.com">
-    <label>Share an image (optional, JPG/PNG/WebP)</label><input id="communityImage" type="file" accept="image/png,image/jpeg,image/webp">
-    <button type="submit">PUBLISH POST</button><div id="communityStatus" class="status"></div>
-   </form>
-   <h3>COMMUNITY FEED</h3><div id="communityFeed"></div>
-  </div>
-</section>
-</main>
-</div>
+const id = () =>
+  Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-<script>
-let token=localStorage.getItem("c7pl_token")||"",
-    user=JSON.parse(localStorage.getItem("c7pl_user")||"null"),
-    data=null;
+const clean = v => String(v ?? "").trim();
+const emailOf = v => clean(v).toLowerCase();
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function asyncRoute(fn) {
+  return (req, res, next) =>
+    Promise.resolve(fn(req, res, next)).catch(next);
+}
 
-const API_BASE="";
+async function save() {
+  await saveDatabase(db);
+}
 
-function api(path,opts={}){
- return fetch(API_BASE+"/api"+path,{
-  ...opts,
-  headers:{
-   "Content-Type":"application/json",
-   ...(token?{Authorization:"Bearer "+token}:{})
+function log(action, detail, actor = "owner") {
+  db.audit.unshift({
+    id: id(),
+    action,
+    detail,
+    actor,
+    at: new Date().toISOString()
+  });
+  db.audit = db.audit.slice(0, 300);
+}
+
+function tokenFor(payload) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing in .env");
   }
- }).then(async r=>{
-  let d={};
-  try{d=await r.json()}catch{}
-  if(!r.ok){
-   const e=Error(d.error||"Request failed");
-   e.status=r.status;
-   throw e;
+  return jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: "12h"
+  });
+}
+
+function auth(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.replace(/^Bearer\s+/i, "");
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({
+      error: "Session expired. Sign in again."
+    });
   }
-  return d;
- });
 }
 
-function showAuth(which="login"){
- $("auth").classList.remove("hidden");
- $("app").classList.add("hidden");
- $("loginForm").classList.toggle("hidden",which!=="login");
- $("registerForm").classList.toggle("hidden",which!=="register");
- $("authStatus").textContent="";
+function ownerOnly(req, res, next) {
+  if (req.user?.role !== "owner") {
+    return res.status(403).json({
+      error: "Owner access required."
+    });
+  }
+  next();
 }
 
-function team(code){
- return data?.teams?.find(t=>t.code===code)?.name||code;
+function playerOnly(req, res, next) {
+  if (req.user?.role !== "player") {
+    return res.status(403).json({
+      error: "Player access required."
+    });
+  }
+  next();
 }
 
-function overText(b){
- return Math.floor(b/6)+"."+(b%6);
+function findPlayer(userId) {
+  return db.players.find(p => p.id === userId);
 }
 
-function statCard(label,value){
- return `<div class="stat"><b>${value}</b><span class="muted">${label}</span></div>`;
-}
-
-function matchCard(m){
- let a=m.innings?.find(i=>i.teamCode===m.teamA);
- let b=m.innings?.find(i=>i.teamCode===m.teamB);
-
- return `<article class="match">
-  <div class="top">
-   <b>${esc(team(m.teamA))} vs ${esc(team(m.teamB))}</b>
-   <span class="muted">${esc(m.date)} · ${m.status}</span>
-  </div>
-  <div class="score">
-   ${a?`${a.runs}/${a.wickets} (${overText(a.balls)})`:"—"}
-   &nbsp; | &nbsp;
-   ${b?`${b.runs}/${b.wickets} (${overText(b.balls)})`:"—"}
-  </div>
-  ${m.status==="UPCOMING"?`<button onclick="startMatch('${m.id}')">START MATCH</button>`:""}
-  ${m.status==="LIVE"?`
-   <div class="notice">Scoring innings: ${m.activeInnings===1?esc(team(m.teamB)):esc(team(m.teamA))}</div>
-   <div class="actions">
-    ${[0,1,2,3,4,6].map(n=>`<button class="alt" onclick="scoreBall('${m.id}',${n},false)">${n} RUN</button>`).join("")}
-    <button class="red" onclick="scoreBall('${m.id}',0,true)">WICKET</button>
-   </div>
-   <div class="actions">
-    <button class="alt" onclick="chooseInnings('${m.id}',0)">SELECT TEAM A</button>
-    <button class="alt" onclick="chooseInnings('${m.id}',1)">SELECT TEAM B</button>
-    <button onclick="completeMatch('${m.id}')">COMPLETE MATCH</button>
-   </div>`:""}
-  ${m.status==="COMPLETED"?`<div class="notice">Result: ${m.result==="TIE"?"TIE":esc(team(m.result)+" WON")}</div>`:""}
-  <div class="actions"><button class="red" onclick="deleteMatch('${m.id}')">DELETE</button></div>
- </article>`;
-}
-
-function renderOwner(){
- let ms=data.matches||[];
- let pts=data.points||[];
-
- $("stats").innerHTML=[
-  ["TEAMS",data.teams.length],
-  ["PLAYERS",data.players.length],
-  ["MATCHES",ms.length],
-  ["COMPLETED",ms.filter(m=>m.status==="COMPLETED").length]
- ].map(x=>statCard(x[0],x[1])).join("");
-
- $("teamA").innerHTML=data.teams.map(t=>`<option value="${t.code}">${esc(t.name)}</option>`).join("");
- $("teamB").innerHTML=data.teams.map(t=>`<option value="${t.code}">${esc(t.name)}</option>`).join("");
- $("teamB").selectedIndex=1;
-
- $("matchesList").innerHTML=ms.map(matchCard).join("")||"No matches yet.";
- $("recent").innerHTML=ms.slice(0,3).map(matchCard).join("")||"No matches yet.";
- $("playersList").innerHTML=data.players.map(p=>playerCard(p)).join("")||"No players yet.";
- $("usersList").innerHTML=data.players.map(p=>userCard(p)).join("")||"No registrations yet.";
-
- $("pointsBody").innerHTML=pts.map((p,i)=>`
-  <tr>
-   <td>${i+1}</td>
-   <td>${esc(p.name)} <small class="muted">(${p.code})</small></td>
-   <td>${p.played}</td><td>${p.won}</td><td>${p.lost}</td><td>${p.tied}</td>
-   <td><b>${p.points}</b></td>
-   <td style="font-weight:800;color:${p.runDiff>=0?"#4e8054":"#a34f4a"}">${p.runDiff>0?"+":""}${p.runDiff}</td>
-   <td style="color:${p.nrr>=0?"#4e8054":"#a34f4a"};font-weight:800">${p.nrr>0?"+":""}${p.nrr.toFixed(3)}</td>
-  </tr>`).join("");
-
- $("historyList").innerHTML=(data.loginHistory||[]).map(h=>`
-  <div class="player">
-   <b>${esc(h.email)}</b> · ${h.role} · ${h.success?"SUCCESS":"FAILED"}
-   <div class="muted">${new Date(h.at).toLocaleString()}</div>
-  </div>`).join("")||"No login activity yet.";
-}
-
-function renderTeams(){
- $("teamsList").innerHTML=data.teams.map(t=>`
-  <div class="player">
-   <b>${esc(t.name)} (${t.code})</b>
-   <div class="muted">Current Captain: ${esc(t.captain||"Not set")}</div>
-   <div class="actions"><button class="alt" onclick="editCaptain('${t.code}')">CHANGE CAPTAIN</button></div>
-  </div>`).join("");
-}
-
-async function editCaptain(code){
- const t=data.teams.find(x=>x.code===code);
- const captain=prompt("New captain name",t.captain||"");
- if(captain===null||!captain.trim())return;
-
- try{
-  await api(`/teams/${code}`,{method:"PATCH",body:JSON.stringify({captain})});
-  await refreshOwner();
- }catch(e){alert(e.message)}
-}
-
-async function savePerformance(id){
- const p=data.players.find(x=>x.id===id);
- const matches=data.matches.filter(m=>m.status==="COMPLETED"&&(m.teamA===p.teamCode||m.teamB===p.teamCode));
-
- if(!matches.length){
-  alert("Create and complete a match for this player's team first.");
-  return;
- }
-
- const choice=prompt("Enter Match ID:\n"+matches.map(m=>`${m.id} — ${m.date} ${m.teamA} vs ${m.teamB}`).join("\n"),matches[0].id);
- if(!choice)return;
-
- const date=prompt("Match date (YYYY-MM-DD)",matches.find(m=>m.id===choice)?.date||new Date().toISOString().slice(0,10));
- if(!date)return;
-
- const runs=prompt("Runs scored","0");
- const wickets=prompt("Wickets taken","0");
- const ballsFaced=prompt("Balls faced","0");
- if([runs,wickets,ballsFaced].some(x=>x===null))return;
-
- try{
-  await api(`/players/${id}/performance`,{
-   method:"POST",
-   body:JSON.stringify({matchId:choice,date,runs:Number(runs),wickets:Number(wickets),ballsFaced:Number(ballsFaced)})
-  });
-  await refreshOwner();
- }catch(e){alert(e.message)}
-}
-
-function statusBadge(s){
- return `<span class="badge ${s.toLowerCase()}">${s}</span>`;
-}
-
-function playerCard(p){
- return `<div class="player">
-  <div class="top">
-   <div>
-    <b>${esc(p.name)}</b>
-    <div class="muted">${esc(p.email)} · ${esc(team(p.teamCode))} · ${esc(p.role||"Batter")} · Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)} · Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
-   </div>
-   ${statusBadge(p.status)}
-  </div>
-  <div class="actions">
-   <button class="alt" onclick="savePerformance('${p.id}')">ADD / EDIT STATS</button>
-   <button class="alt" onclick="editPlayer('${p.id}')">EDIT</button>
-   <button class="alt" onclick="resetPlayerPassword('${p.id}')">RESET PASSWORD</button>
-   <button class="red" onclick="removePlayer('${p.id}')">DELETE</button>
-  </div>
- </div>`;
-}
-
-function userCard(p){
- return `<div class="player">
-  <div class="top">
-   <div>
-    <b>${esc(p.name)}</b>
-    <div class="muted">${esc(p.email)} · ${esc(team(p.teamCode))} · ${esc(p.role||"Batter")} · Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)} · Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
-   </div>
-   ${statusBadge(p.status)}
-  </div>
-  <div class="actions">
-   ${p.status==="PENDING"?`<button class="green" onclick="approvePlayer('${p.id}')">APPROVE</button>`:""}
-   ${p.status==="BLOCKED"?`<button class="green" onclick="unblockPlayer('${p.id}')">UNBLOCK</button>`:`<button class="red" onclick="blockPlayer('${p.id}')">BLOCK</button>`}
-   <button class="red" onclick="removePlayer('${p.id}')">DELETE ACCOUNT</button>
-  </div>
- </div>`;
-}
-
-async function loadCommunityPosts(targetId, ownerMode=false){
- const target=$(targetId);
- if(!target)return;
- try{
-  const d=await api("/community/posts");
-  target.innerHTML=(d.posts||[]).map(p=>`<article class="community-post">
-   <div class="community-meta"><b>${esc(p.authorName)}</b> · ${esc(p.teamCode)} · ${new Date(p.createdAt).toLocaleString()}</div>
-   ${p.text?`<p>${esc(p.text).replace(/\n/g,"<br>")}</p>`:""}
-   ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a></p>`:""}
-   ${p.image?`<img src="${p.image}" alt="Community image" loading="lazy">`:""}
-   ${(ownerMode||user?.id===p.authorId)?`<button class="red" onclick="deleteCommunityPost('${p.id}','${targetId}')">DELETE POST</button>`:""}
-  </article>`).join("")||"No community posts yet. Be the first to share!";
- }catch(e){target.textContent=e.message;}
-}
-
-async function deleteCommunityPost(postId,targetId){
- if(!confirm("Delete this community post?"))return;
- try{await api(`/community/posts/${encodeURIComponent(postId)}`,{method:"DELETE"});await loadCommunityPosts(targetId,targetId==="communityAdminFeed");}
- catch(e){alert(e.message);}
-}
-
-async function communityImageData(file){
- if(!file)return "";
- if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error("Choose a JPG, PNG or WebP image.");
- const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error("Could not read image."));r.readAsDataURL(file);});
- const img=await new Promise((resolve,reject)=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=()=>reject(Error("Invalid image."));x.src=source;});
- const scale=Math.min(1,1200/Math.max(img.width,img.height));
- const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
- canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
- let quality=.78, dataUrl=canvas.toDataURL("image/jpeg",quality);
- while(dataUrl.length>650000&&quality>.35){quality-=.1;dataUrl=canvas.toDataURL("image/jpeg",quality);}
- if(dataUrl.length>700000)throw Error("Image is too large. Choose a smaller image.");
- return dataUrl;
-}
-
-async function loadGroups(){
- const d=await api("/groups");
- const groups=d.groups||[];
- $("groupsList").innerHTML=groups.map(g=>{
-  const members=g.members||[];
-  const selectable=(data?.players||[]).filter(p=>p.status==="ACTIVE");
-  const derived=["team","captains","all","community"].includes(g.type);
-  return `<article class="player">
-   <div class="top"><b>${esc(g.name)}</b><span class="badge">${g.open?"NO PASSWORD":"PASSWORD PROTECTED"}</span></div>
-   <p class="muted">${members.length} active member(s)${g.teamCode?" · Team "+esc(g.teamCode):""}</p>
-   ${g.open?`<div class="notice">This group uses account access and has no group password.</div>`:`<label>Set / Change Group Password</label><input id="group-pass-${esc(g.id)}" type="password" minlength="6" placeholder="New password (leave blank to keep current)">`}
-   ${derived?`<div class="notice">${g.type==="team"?"Team members are included automatically; you can also grant extra access below.":g.type==="captains"?"Captains are included automatically; you can also grant extra access below.":"All active players are included automatically."}</div>`:""}
-   ${g.type==="all"||g.type==="community"?"":`<label>Additional Player Access</label><div class="formgrid">${selectable.map(p=>`<label style="display:flex;align-items:center;gap:7px"><input style="width:auto" type="checkbox" class="group-member-${esc(g.id)}" value="${esc(p.id)}" ${(g.memberIds||[]).includes(p.id)?"checked":""}>${esc(p.name)} · ${esc(p.teamCode)}</label>`).join("")||"No active players"}</div>`}
-   <div class="actions"><button onclick="saveGroup('${esc(g.id)}',${derived?"true":"false"},${g.open?"true":"false"})">SAVE GROUP</button></div>
-  </article>`;
- }).join("")||"No groups configured.";
-}
-
-async function saveGroup(groupId,derived,isOpen){
- try{
-  const payload={};
-  if(!isOpen && groupId!=="all-players" && groupId!=="community")payload.memberIds=Array.from(document.querySelectorAll(`.group-member-${CSS.escape(groupId)}:checked`)).map(x=>x.value);
-  if(!isOpen){payload.password=$(`group-pass-${groupId}`).value;}
-  const result=await api(`/groups/${encodeURIComponent(groupId)}`,{method:"PUT",body:JSON.stringify(payload)});
-  alert(result.message||"Group saved.");
-  await loadGroups();
- }catch(e){alert(e.message);}
-}
-
-async function refreshOwner(){
- data=await api("/dashboard");
- renderOwner();
- await loadCommunityPosts("communityAdminFeed",true);
-}
-
-/* Corrected refresh function */
-async function refresh(){
- if(user?.role==="owner"){
-  await refreshOwner();
-  closeOwnerMenu();
-  renderTeams();
-  $("playerHome").classList.add("hidden");
- }else{
-  const d=await api("/player/me");
-  $("ownerTabs").classList.add("hidden");
-  document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
-  $("playerHome").classList.remove("hidden");
-
-  $("playerProfile").innerHTML=`
-   <h2>${esc(d.player.name)}</h2>
-   <p>${esc(d.player.email)} · ${esc(team(d.player.teamCode))} · ${esc(d.player.role||"Batter")}</p>
-   <span class="badge">ACTIVE PLAYER</span>
-   <h3>CAREER STATS</h3>
-   <p>Total Runs: ${d.stats.totalRuns} · Wickets: ${d.stats.totalWickets} · Balls Faced: ${d.stats.ballsFaced} · Strike Rate: ${d.stats.strikeRate}</p>
-   <h3>MATCH-BY-MATCH PERFORMANCE</h3>
-   ${(d.performances||[]).map(x=>`<div class="player">${esc(x.date)} · ${esc(x.matchLabel)}<br>Runs: ${x.runs} · Wickets: ${x.wickets} · Balls: ${x.ballsFaced}</div>`).join("")||"No performance records yet."}`;
-
-  $("playerStats").innerHTML=d.points
-   ?`<b>${esc(d.points.name)}</b> · ${d.points.points} points · NRR ${d.points.nrr>0?"+":""}${d.points.nrr.toFixed(3)}`
-   :"No team stats yet.";
-
-  $("playerMatches").innerHTML=(d.matches||[]).map(m=>
-   `<div class="player">${esc(team(m.teamA))} vs ${esc(team(m.teamB))} · ${m.status}</div>`
-  ).join("")||"No matches yet.";
-  await loadCommunityPosts("communityFeed",false);
- }
-}
-
-async function startMatch(id){
- try{await api(`/matches/${id}/start`,{method:"POST",body:"{}"});refresh()}
- catch(e){alert(e.message)}
-}
-
-async function chooseInnings(id,n){
- try{await api(`/matches/${id}/innings`,{method:"POST",body:JSON.stringify({inningsIndex:n})});refresh()}
- catch(e){alert(e.message)}
-}
-
-async function scoreBall(id,runs,wicket){
- try{
-  const m=data.matches.find(x=>x.id===id);
-  await api(`/matches/${id}/ball`,{
-   method:"POST",
-   body:JSON.stringify({inningsIndex:m.activeInnings||0,runs,wicket})
-  });
-  refresh();
- }catch(e){alert(e.message)}
-}
-
-async function completeMatch(id){
- if(!confirm("Complete match and update points table?"))return;
- try{await api(`/matches/${id}/complete`,{method:"POST",body:"{}"});refresh()}
- catch(e){alert(e.message)}
-}
-
-async function deleteMatch(id){
- if(!confirm("Delete this match?"))return;
- try{await api(`/matches/${id}`,{method:"DELETE"});refresh()}
- catch(e){alert(e.message)}
-}
-
-async function createPlayer(){
- try{
-  await api("/players",{
-   method:"POST",
-   body:JSON.stringify({
-    name:$("newName").value,
-    email:$("newEmail").value,
-    teamCode:$("newTeam").value,
-    role:$("newRole").value,
-    password:$("newPassword").value
-   })
-  });
-  $("newName").value=$("newEmail").value=$("newPassword").value="";
-  refresh();
- }catch(e){alert(e.message)}
-}
-
-async function approvePlayer(id){
- await api(`/players/${id}/approve`,{method:"POST",body:"{}"});
- refresh();
-}
-
-async function blockPlayer(id){
- if(confirm("Block this player account?")){
-  await api(`/players/${id}/block`,{method:"POST",body:"{}"});
-  refresh();
- }
-}
-
-async function unblockPlayer(id){
- await api(`/players/${id}/unblock`,{method:"POST",body:"{}"});
- refresh();
-}
-
-async function removePlayer(id){
- if(confirm("Permanently delete this player account?")){
-  await api(`/players/${id}`,{method:"DELETE"});
-  refresh();
- }
-}
-
-async function editPlayer(id){
- const p=data.players.find(x=>x.id===id);
- const name=prompt("Player name",p.name);
- if(name===null)return;
- const email=prompt("Player email",p.email);
- if(email===null)return;
- const teamCode=prompt("Team code: GL, KBS, LSK or WK",p.teamCode);
- if(teamCode===null)return;
- const role=prompt("Role: Batter, Bowler or All-rounder",p.role||"Batter");
- if(role===null)return;
-
- await api(`/players/${id}`,{
-  method:"PATCH",
-  body:JSON.stringify({name,email,teamCode:teamCode.toUpperCase(),role})
- });
- refresh();
-}
-
-async function resetPlayerPassword(id){
- const password=prompt("New password (minimum 8 characters):");
- if(password){
-  await api(`/players/${id}/reset-password`,{
-   method:"POST",
-   body:JSON.stringify({password})
-  });
-  alert("Password reset.");
- }
-}
-
-$("showLogin").onclick=()=>showAuth("login");
-$("showRegister").onclick=()=>showAuth("register");
-
-$("loginForm").onsubmit=async e=>{
- e.preventDefault();
- $("authStatus").textContent="Signing in...";
-
- try{
-  const d=await api("/auth/login",{
-   method:"POST",
-   body:JSON.stringify({
-    email:$("loginEmail").value.trim(),
-    password:$("loginPassword").value
-   })
+async function recordLogin(user, req, success) {
+  db.loginHistory.unshift({
+    id: id(),
+    userId: user?.id || null,
+    email: user?.email || "",
+    role: user?.role || "unknown",
+    success,
+    at: new Date().toISOString(),
+    ip: req.ip || ""
   });
 
-  token=d.token;
-  user=d.user;
+  db.loginHistory = db.loginHistory.slice(0, 300);
+  await save();
+}
 
-  localStorage.setItem("c7pl_token",token);
-  localStorage.setItem("c7pl_user",JSON.stringify(user));
+function playerStats(p) {
+  const list = p.performances || [];
 
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
+  const runs = list.reduce(
+    (s, x) => s + Number(x.runs || 0), 0
+  );
+  const wickets = list.reduce(
+    (s, x) => s + Number(x.wickets || 0), 0
+  );
+  const balls = list.reduce(
+    (s, x) => s + Number(x.ballsFaced || 0), 0
+  );
 
-  if(user.role==="owner"){
-   $("headerRole").textContent="OWNER ADMIN CONSOLE";
-   showOwnerTab("overview");
+  return {
+    totalRuns: runs,
+    totalWickets: wickets,
+    ballsFaced: balls,
+    strikeRate: balls
+      ? Number((runs * 100 / balls).toFixed(2))
+      : 0,
+    matches: list.length
+  };
+}
+
+function pointsTable() {
+  const rows = db.teams.map(t => ({
+    ...t,
+    played: 0,
+    won: 0,
+    lost: 0,
+    tied: 0,
+    points: 0,
+    runsFor: 0,
+    ballsFor: 0,
+    runsAgainst: 0,
+    ballsAgainst: 0,
+    runDiff: 0,
+    nrr: 0
+  }));
+
+  const map = Object.fromEntries(
+    rows.map(x => [x.code, x])
+  );
+
+  for (const m of db.matches.filter(
+    x => x.status === "COMPLETED"
+  )) {
+    const a = map[m.teamA];
+    const b = map[m.teamB];
+
+    if (!a || !b) continue;
+
+    a.played++;
+    b.played++;
+
+    if (m.result === "TIE") {
+      a.tied++;
+      b.tied++;
+      a.points++;
+      b.points++;
+    } else {
+      const winner = map[m.result];
+      const loser = winner === a ? b : a;
+
+      if (winner && loser) {
+        winner.won++;
+        winner.points += 2;
+        loser.lost++;
+      }
+    }
+
+    const ia = (m.innings || []).find(
+      x => x.teamCode === m.teamA
+    );
+    const ib = (m.innings || []).find(
+      x => x.teamCode === m.teamB
+    );
+
+    if (ia && ib) {
+      const legalBallsA =
+        ia.wickets >= 10 ? ia.maxOvers * 6 : ia.balls;
+      const legalBallsB =
+        ib.wickets >= 10 ? ib.maxOvers * 6 : ib.balls;
+
+      a.runsFor += ia.runs;
+      a.ballsFor += legalBallsA;
+      a.runsAgainst += ib.runs;
+      a.ballsAgainst += legalBallsB;
+
+      b.runsFor += ib.runs;
+      b.ballsFor += legalBallsB;
+      b.runsAgainst += ia.runs;
+      b.ballsAgainst += legalBallsA;
+    }
   }
 
-  await refresh();
-  $("authStatus").textContent="";
- }catch(err){
-  $("authStatus").textContent=err.message;
- }
-};
+  for (const r of rows) {
+    const runRateFor = r.ballsFor
+      ? r.runsFor * 6 / r.ballsFor : 0;
 
-$("registerForm").onsubmit=async e=>{
- e.preventDefault();
- $("authStatus").textContent="Submitting...";
+    const runRateAgainst = r.ballsAgainst
+      ? r.runsAgainst * 6 / r.ballsAgainst : 0;
 
- try{
-  const d=await api("/auth/register",{
-   method:"POST",
-   body:JSON.stringify({
-    name:$("regName").value,
-    email:$("regEmail").value,
-    teamCode:$("regTeam").value,
-    role:$("regRole").value,
-    password:$("regPassword").value
-   })
-  });
-  $("authStatus").textContent=d.message;
-  $("registerForm").reset();
- }catch(e){
-  $("authStatus").textContent=e.message;
- }
-};
-
-$("communityForm").onsubmit=async e=>{
- e.preventDefault();
- const status=$("communityStatus");status.textContent="Publishing...";
- try{
-  const image=await communityImageData($("communityImage").files[0]);
-  const payload={text:$("communityText").value.trim(),link:$("communityLink").value.trim(),image};
-  await api("/community/posts",{method:"POST",body:JSON.stringify(payload)});
-  $("communityForm").reset();status.textContent="Post published.";
-  await loadCommunityPosts("communityFeed",false);
- }catch(err){status.textContent=err.message;}
-};
-
-$("createPlayer").onclick=createPlayer;
-
-$("createMatch").onclick=async()=>{
- try{
-  await api("/matches",{
-   method:"POST",
-   body:JSON.stringify({
-    teamA:$("teamA").value,
-    teamB:$("teamB").value,
-    date:$("date").value,
-    maxOvers:$("overs").value
-   })
-  });
-  refresh();
- }catch(e){alert(e.message)}
-};
-
-$("logout").onclick=()=>{
- token="";
- user=null;
- localStorage.removeItem("c7pl_token");
- localStorage.removeItem("c7pl_user");
- $("app").classList.add("hidden");
- showAuth("login");
-};
-
-function closeOwnerMenu(){
- const menu=$("ownerTabs");
- const toggle=$("menuToggle");
- menu.classList.add("hidden");
- toggle.setAttribute("aria-expanded","false");
-}
-
-function showOwnerTab(tabId){
- document.querySelectorAll(".tab").forEach(section=>
-  section.classList.toggle("hidden",section.id!==tabId)
- );
- document.querySelectorAll("[data-tab]").forEach(button=>
-  button.classList.toggle("active",button.dataset.tab===tabId)
- );
- closeOwnerMenu();
- if(tabId==="groups") loadGroups().catch(e=>{$("groupsList").textContent=e.message;});
-}
-
-document.querySelectorAll("[data-tab]").forEach(button=>{
- button.addEventListener("click",()=>showOwnerTab(button.dataset.tab));
-});
-
-$("menuToggle").addEventListener("click",event=>{
- event.stopPropagation();
- const menu=$("ownerTabs");
- const opening=menu.classList.contains("hidden");
- menu.classList.toggle("hidden");
- $("menuToggle").setAttribute("aria-expanded",String(opening));
-});
-
-document.addEventListener("click",event=>{
- if(!event.target.closest(".nav-menu-wrap"))closeOwnerMenu();
-});
-
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape")closeOwnerMenu();
-});
-
-setTimeout(async()=>{
- $("intro").classList.add("hidden");
-
- try{
-  user=user||JSON.parse(localStorage.getItem("c7pl_user")||"null");
- }catch(e){
-  user=null;
- }
-
- if(token&&user){
-  $("app").classList.remove("hidden");
-
-  try{
-   await refresh();
-  }catch(e){
-   if(e.status===401){
-    token="";
-    user=null;
-    localStorage.removeItem("c7pl_token");
-    localStorage.removeItem("c7pl_user");
-    showAuth("login");
-   }else{
-    $("app").classList.remove("hidden");
-    console.error("Dashboard refresh failed:",e);
-    alert("Dashboard load failed: "+e.message+". Your login session has been kept. Please retry.");
-   }
+    r.runDiff = r.runsFor - r.runsAgainst;
+    r.nrr = Number(
+      (runRateFor - runRateAgainst).toFixed(3)
+    );
   }
- }else{
-  showAuth("login");
- }
-},250);
-</script>
-</body>
-</html>
+
+  return rows.sort(
+    (a, b) =>
+      b.points - a.points ||
+      b.nrr - a.nrr ||
+      b.won - a.won
+  );
+}
+
+// HEALTH
+app.get("/api/health", (_, res) => {
+  res.json({ ok: true, version: "3.1-firestore" });
+});
+
+// REGISTER
+app.post("/api/auth/register", asyncRoute(async (req, res) => {
+  const name = clean(req.body.name);
+  const email = emailOf(req.body.email);
+  const password = String(req.body.password || "");
+  const teamCode = clean(req.body.teamCode);
+
+  if (
+    !name ||
+    !email ||
+    password.length < 8 ||
+    !db.teams.some(t => t.code === teamCode)
+  ) {
+    return res.status(400).json({
+      error: "Enter name, valid email, team and a password of at least 8 characters."
+    });
+  }
+
+  if (db.players.some(p => p.email === email)) {
+    return res.status(409).json({
+      error: "An account with this email already exists."
+    });
+  }
+
+  const player = {
+    id: id(),
+    name,
+    email,
+    teamCode,
+    passwordHash: await bcrypt.hash(password, 10),
+    status: "PENDING",
+    role: ["Batter", "Bowler", "All-rounder"].includes(req.body.role)
+      ? req.body.role : "Batter",
+    performances: [],
+    createdAt: new Date().toISOString(),
+    photo: "",
+    jersey: ""
+  };
+
+  db.players.push(player);
+  log("PLAYER_SELF_REGISTERED", email, "player");
+  await save();
+
+  res.status(201).json({
+    ok: true,
+    message: "Registration submitted. Wait for Owner approval."
+  });
+}));
+
+// LOGIN
+app.post("/api/auth/login", asyncRoute(async (req, res) => {
+  const email = emailOf(req.body.email);
+  const password = String(req.body.password || "");
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      error: "JWT_SECRET is missing in .env"
+    });
+  }
+
+  if (
+    email === emailOf(process.env.OWNER_EMAIL) &&
+    process.env.OWNER_PASSWORD
+  ) {
+    let ok = password === process.env.OWNER_PASSWORD;
+
+    if (process.env.OWNER_PASSWORD.startsWith("$2")) {
+      ok = await bcrypt.compare(
+        password,
+        process.env.OWNER_PASSWORD
+      );
+    }
+
+    if (ok) {
+      const user = { role: "owner", email };
+
+      await recordLogin(user, req, true);
+      log("OWNER_LOGIN", email);
+      await save();
+
+      return res.json({
+        token: tokenFor(user),
+        user: {
+          role: "owner",
+          email,
+          name: "League Owner"
+        }
+      });
+    }
+  }
+
+  const player = db.players.find(p => p.email === email);
+
+  if (
+    player &&
+    await bcrypt.compare(password, player.passwordHash)
+  ) {
+    if (player.status === "BLOCKED") {
+      await recordLogin(
+        { ...player, role: "player" }, req, false
+      );
+      return res.status(403).json({
+        error: "Your account is blocked. Contact the Owner."
+      });
+    }
+
+    if (player.status !== "ACTIVE") {
+      await recordLogin(
+        { ...player, role: "player" }, req, false
+      );
+      return res.status(403).json({
+        error: "Your account is pending Owner approval."
+      });
+    }
+
+    const user = {
+      role: "player",
+      id: player.id,
+      email: player.email,
+      teamCode: player.teamCode
+    };
+
+    await recordLogin(user, req, true);
+
+    return res.json({
+      token: tokenFor(user),
+      user: {
+        role: "player",
+        id: player.id,
+        name: player.name,
+        email: player.email,
+        teamCode: player.teamCode
+      }
+    });
+  }
+
+  await recordLogin({ email, role: "unknown" }, req, false);
+
+  res.status(401).json({
+    error: "Email or password incorrect."
+  });
+}));
+
+// OWNER DASHBOARD
+app.get("/api/dashboard", auth, ownerOnly, (_, res) => {
+  res.json({
+    teams: db.teams,
+    matches: db.matches,
+    players: db.players.map(
+      ({ passwordHash, ...p }) => p
+    ),
+    points: pointsTable(),
+    audit: db.audit.slice(0, 30),
+    loginHistory: db.loginHistory.slice(0, 100)
+  });
+});
+
+// PLAYER MATCH HISTORY
+app.get("/api/player/matches", auth, playerOnly, (req, res) => {
+  const matches = [...db.matches].sort((a, b) =>
+    String(b.date || b.createdAt || "").localeCompare(
+      String(a.date || a.createdAt || "")
+    )
+  );
+  res.json({ matches });
+});
+// PLAYER PROFILE
+app.get("/api/player/me", auth, playerOnly, (req, res) => {
+  const p = findPlayer(req.user.id);
+
+  if (!p || p.status !== "ACTIVE") {
+    return res.status(403).json({
+      error: "Account unavailable."
+    });
+  }
+
+  const { passwordHash, ...safe } = p;
+
+  res.json({
+    player: safe,
+    stats: playerStats(p),
+    performances: p.performances || [],
+    matches: db.matches.filter(
+      m => m.teamA === p.teamCode || m.teamB === p.teamCode
+    ),
+    points: pointsTable().find(
+      x => x.code === p.teamCode
+    )
+  });
+});
+
+// PLAYER LEADERBOARD
+app.get("/api/players/leaderboard", auth, playerOnly, (req, res) => {
+  const players = db.players
+    .filter(p => p.status === "ACTIVE")
+    .map(p => {
+      const performances = Array.isArray(p.performances)
+        ? p.performances
+        : [];
+
+      const stats = playerStats(p);
+
+      return {
+        id: p.id,
+        name: p.name,
+        teamCode: p.teamCode,
+        jersey: p.jersey || "",
+        ...stats,
+        totalFours: performances.reduce(
+          (sum, x) => sum + Number(x.fours || 0), 0
+        ),
+        totalSixes: performances.reduce(
+          (sum, x) => sum + Number(x.sixes || 0), 0
+        )
+      };
+    });
+
+  const runsRanking = [...players].sort(
+    (a, b) => b.totalRuns - a.totalRuns
+  );
+
+  const wicketsRanking = [...players].sort(
+    (a, b) => b.totalWickets - a.totalWickets
+  );
+
+  const rankedPlayers = players.map(p => ({
+    ...p,
+    runsRank: runsRanking.findIndex(x => x.id === p.id) + 1,
+    wicketsRank: wicketsRanking.findIndex(x => x.id === p.id) + 1
+  }));
+
+  res.json({
+    totalPlayers: players.length,
+    totalRuns: players.reduce(
+      (sum, p) => sum + p.totalRuns, 0
+    ),
+    totalWickets: players.reduce(
+      (sum, p) => sum + p.totalWickets, 0
+    ),
+    runsRanking: rankedPlayers
+      .slice()
+      .sort((a, b) => b.totalRuns - a.totalRuns),
+    wicketsRanking: rankedPlayers
+      .slice()
+      .sort((a, b) => b.totalWickets - a.totalWickets),
+    players: rankedPlayers
+  });
+});
+
+// PLAYER POINTS TABLE
+app.get("/api/player/points", auth, playerOnly, (req, res) => {
+  res.json({
+    points: pointsTable()
+  });
+});
+
+
+// PLAYER GROUPS AND LIVE CHAT
+
+function canAccessGroup(player, group) {
+  if (!player || !group) return false;
+
+  if (group.type === "team") {
+    return player.teamCode === group.teamCode;
+  }
+
+  if (group.type === "captains") {
+    const team = db.teams.find(t => t.code === player.teamCode);
+    return !!team &&
+      clean(team.captain).toLowerCase() ===
+      clean(player.name).toLowerCase();
+  }
+
+  return group.type === "all" || group.type === "community";
+}
+
+function findPlayerGroup(groupId) {
+  return (db.groups || []).find(g => g.id === groupId);
+}
+
+app.get("/api/player/groups", auth, playerOnly, (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  const groups = (db.groups || []).map(group => ({
+    id: group.id,
+    name: group.name,
+    isMember: canAccessGroup(player, group) ||
+      (group.memberIds || []).includes(player.id),
+    open: group.open !== false
+  }));
+
+  res.json({ groups });
+});
+
+app.post("/api/player/groups/:id/join", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!canAccessGroup(player, group) &&
+      !(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "You do not have access to this group."
+    });
+  }
+
+  if (group.open === false) {
+    const password = String(req.body.password || "");
+
+    if (!group.passwordHash || !password ||
+        !(await bcrypt.compare(password, group.passwordHash))) {
+      return res.status(403).json({
+        error: "Incorrect group password."
+      });
+    }
+  }
+
+  group.memberIds = Array.isArray(group.memberIds)
+    ? group.memberIds : [];
+
+  group.messages = Array.isArray(group.messages)
+    ? group.messages : [];
+
+  if (!group.memberIds.includes(player.id)) {
+    group.memberIds.push(player.id);
+  }
+
+  await save();
+
+  res.json({
+    ok: true,
+    group: { id: group.id, name: group.name }
+  });
+}));
+
+app.get("/api/player/groups/:id/messages", auth, playerOnly,
+(req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "Join this group before opening its chat."
+    });
+  }
+
+  res.json({
+    messages: (group.messages || []).slice(-500)
+  });
+});
+
+app.post("/api/player/groups/:id/messages", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+  const message = clean(req.body.message);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "Join this group before sending messages."
+    });
+  }
+
+  if (!message || message.length > 1000) {
+    return res.status(400).json({
+      error: "Message must contain 1 to 1000 characters."
+    });
+  }
+
+  group.messages = Array.isArray(group.messages)
+    ? group.messages : [];
+
+  const record = {
+    id: id(),
+    playerId: player.id,
+    authorName: player.name,
+    message,
+    createdAt: new Date().toISOString()
+  };
+
+  group.messages.push(record);
+
+  if (group.messages.length > 500) {
+    group.messages = group.messages.slice(-500);
+  }
+
+  await save();
+
+  res.status(201).json({
+    ok: true,
+    message: record
+  });
+}));
+// CREATE PLAYER
+app.post("/api/players", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const name = clean(req.body.name);
+  const email = emailOf(req.body.email);
+  const password = String(req.body.password || "");
+  const teamCode = clean(req.body.teamCode);
+
+  if (
+    !name ||
+    !email ||
+    password.length < 8 ||
+    !db.teams.some(t => t.code === teamCode)
+  ) {
+    return res.status(400).json({
+      error: "Name, email, team and password (8+ characters) are required."
+    });
+  }
+
+  if (db.players.some(p => p.email === email)) {
+    return res.status(409).json({
+      error: "Email already exists."
+    });
+  }
+
+  const p = {
+    id: id(),
+    name,
+    email,
+    teamCode,
+    passwordHash: await bcrypt.hash(password, 10),
+    status: "ACTIVE",
+    role: ["Batter", "Bowler", "All-rounder"].includes(req.body.role)
+      ? req.body.role : "Batter",
+    performances: [],
+    createdAt: new Date().toISOString(),
+    photo: "",
+    jersey: clean(req.body.jersey)
+  };
+
+  db.players.push(p);
+  log("PLAYER_CREATED_BY_OWNER", email);
+  await save();
+
+  res.status(201).json({
+    player: {
+      id: p.id,
+      name,
+      email,
+      teamCode,
+      status: p.status,
+      jersey: p.jersey
+    }
+  });
+}));
+
+// UPDATE PLAYER
+app.patch("/api/players/:id", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+
+  if (!p) {
+    return res.status(404).json({
+      error: "Player not found."
+    });
+  }
+
+  if (req.body.name !== undefined) {
+    p.name = clean(req.body.name);
+  }
+
+  if (req.body.email !== undefined) {
+    const email = emailOf(req.body.email);
+
+    if (db.players.some(
+      x => x.id !== p.id && x.email === email
+    )) {
+      return res.status(409).json({
+        error: "Email already used."
+      });
+    }
+
+    p.email = email;
+  }
+
+  if (
+    req.body.teamCode !== undefined &&
+    db.teams.some(t => t.code === req.body.teamCode)
+  ) {
+    p.teamCode = req.body.teamCode;
+  }
+
+  if (req.body.jersey !== undefined) {
+    p.jersey = clean(req.body.jersey);
+  }
+
+  if (
+    req.body.role !== undefined &&
+    ["Batter", "Bowler", "All-rounder"].includes(req.body.role)
+  ) {
+    p.role = req.body.role;
+  }
+
+  if (
+    req.body.status &&
+    ["PENDING", "ACTIVE", "BLOCKED"].includes(req.body.status)
+  ) {
+    p.status = req.body.status;
+  }
+
+  log("PLAYER_UPDATED", p.email);
+  await save();
+
+  const { passwordHash, ...safe } = p;
+  res.json({ player: safe });
+}));
+
+// APPROVE PLAYER
+app.post("/api/players/:id/approve", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+  if (!p) return res.status(404).json({ error: "Player not found." });
+
+  p.status = "ACTIVE";
+  log("PLAYER_APPROVED", p.email);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// BLOCK PLAYER
+app.post("/api/players/:id/block", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+  if (!p) return res.status(404).json({ error: "Player not found." });
+
+  p.status = "BLOCKED";
+  log("PLAYER_BLOCKED", p.email);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// UNBLOCK PLAYER
+app.post("/api/players/:id/unblock", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+  if (!p) return res.status(404).json({ error: "Player not found." });
+
+  p.status = "ACTIVE";
+  log("PLAYER_UNBLOCKED", p.email);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// RESET PASSWORD
+app.post("/api/players/:id/reset-password", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+  const password = String(req.body.password || "");
+
+  if (!p) return res.status(404).json({ error: "Player not found." });
+
+  if (password.length < 8) {
+    return res.status(400).json({
+      error: "Password must be at least 8 characters."
+    });
+  }
+
+  p.passwordHash = await bcrypt.hash(password, 10);
+  log("PLAYER_PASSWORD_RESET", p.email);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// DELETE PLAYER
+app.delete("/api/players/:id", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const i = db.players.findIndex(
+    p => p.id === req.params.id
+  );
+
+  if (i < 0) {
+    return res.status(404).json({
+      error: "Player not found."
+    });
+  }
+
+  const [p] = db.players.splice(i, 1);
+  log("PLAYER_DELETED", p.email);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// CREATE MATCH
+app.post("/api/matches", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const { teamA, teamB } = req.body;
+  const winner = req.body.winner || null;
+
+  if (
+    teamA === teamB ||
+    !db.teams.some(t => t.code === teamA) ||
+    !db.teams.some(t => t.code === teamB) ||
+    (winner && winner !== teamA && winner !== teamB)
+  ) {
+    return res.status(400).json({
+      error: "Select two different teams."
+    });
+  }
+
+  const maxOvers = Math.max(
+    1,
+    Math.min(50, Number(req.body.maxOvers) || 6)
+  );
+
+  const m = {
+    id: id(),
+    date: req.body.date ||
+      new Date().toISOString().slice(0, 10),
+    teamA,
+    teamB,
+    maxOvers,
+    session: Math.max(1, Math.min(4, Number(req.body.session) || 1)),
+    sessionLabel: `${Math.max(1, Math.min(4, Number(req.body.session) || 1))}${({1:"st",2:"nd",3:"rd",4:"th"})[Math.max(1, Math.min(4, Number(req.body.session) || 1))]} Session`,
+    matchType: req.body.matchType === "TEST" ? "TEST" : "NORMAL",
+    stage: ["LEAGUE", "SEMI_FINAL", "FINAL"].includes(req.body.stage) ? req.body.stage : "LEAGUE",
+    status: winner ? "COMPLETED" : "UPCOMING",
+    innings: [],
+    result: winner,
+    activeInnings: 0
+  };
+
+  db.matches.unshift(m);
+  log("MATCH_CREATED", m.id);
+  await save();
+
+  res.status(201).json(m);
+}));
+
+// START MATCH
+app.post("/api/matches/:id/start", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const m = db.matches.find(x => x.id === req.params.id);
+
+  if (!m) {
+    return res.status(404).json({
+      error: "Match not found."
+    });
+  }
+
+  if (!m.innings.length) {
+    m.innings = [
+      {
+        teamCode: m.teamA,
+        runs: 0,
+        wickets: 0,
+        balls: 0,
+        maxOvers: m.maxOvers,
+        events: []
+      },
+      {
+        teamCode: m.teamB,
+        runs: 0,
+        wickets: 0,
+        balls: 0,
+        maxOvers: m.maxOvers,
+        events: []
+      }
+    ];
+  }
+
+  m.status = "LIVE";
+  m.activeInnings = 0;
+
+  await save();
+  res.json(m);
+}));
+
+// CHANGE INNINGS
+app.post("/api/matches/:id/innings", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const m = db.matches.find(x => x.id === req.params.id);
+  const ix = Number(req.body.inningsIndex);
+
+  if (!m || m.status !== "LIVE" || !m.innings[ix]) {
+    return res.status(400).json({
+      error: "Match or innings unavailable."
+    });
+  }
+
+  m.activeInnings = ix;
+  await save();
+
+  res.json(m);
+}));
+
+// ADD BALL / SCORE
+app.post("/api/matches/:id/ball", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const m = db.matches.find(x => x.id === req.params.id);
+
+  if (!m || m.status !== "LIVE") {
+    return res.status(400).json({
+      error: "Match is not live."
+    });
+  }
+
+  const ix = Number(
+    req.body.inningsIndex ?? m.activeInnings ?? 0
+  );
+  const inn = m.innings[ix];
+
+  if (!inn) {
+    return res.status(400).json({
+      error: "Innings not found."
+    });
+  }
+
+  if (
+    inn.wickets >= 10 ||
+    inn.balls >= inn.maxOvers * 6
+  ) {
+    return res.status(400).json({
+      error: "This innings is finished."
+    });
+  }
+
+  const runs = Math.max(
+    0, Math.min(6, Number(req.body.runs) || 0)
+  );
+  const extra = Math.max(
+    0, Number(req.body.extra) || 0
+  );
+
+  const wicket = !!req.body.wicket;
+  const legal = req.body.legal !== false;
+
+  inn.runs += runs + extra;
+
+  if (wicket) {
+    inn.wickets = Math.min(10, inn.wickets + 1);
+  }
+
+  if (legal) inn.balls++;
+
+  inn.events.push({
+    runs,
+    extra,
+    wicket,
+    legal,
+    at: new Date().toISOString()
+  });
+
+  m.activeInnings = ix;
+  await save();
+
+  res.json({
+    match: m,
+    inningsDone:
+      inn.wickets >= 10 ||
+      inn.balls >= inn.maxOvers * 6,
+    points: pointsTable()
+  });
+}));
+
+// COMPLETE MATCH
+app.post("/api/matches/:id/complete", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const m = db.matches.find(x => x.id === req.params.id);
+
+  if (!m) {
+    return res.status(404).json({
+      error: "Match not found."
+    });
+  }
+
+  const a = m.innings.find(
+    x => x.teamCode === m.teamA
+  );
+  const b = m.innings.find(
+    x => x.teamCode === m.teamB
+  );
+
+  if (!a || !b || !a.events.length || !b.events.length) {
+    return res.status(400).json({
+      error: "Score both innings before completing."
+    });
+  }
+
+  m.result = a.runs === b.runs
+    ? "TIE"
+    : a.runs > b.runs ? m.teamA : m.teamB;
+
+  m.status = "COMPLETED";
+
+  log("MATCH_COMPLETED", m.id);
+  await save();
+
+  res.json({
+    match: m,
+    points: pointsTable()
+  });
+}));
+
+// DELETE MATCH
+app.delete("/api/matches/:id", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const i = db.matches.findIndex(
+    x => x.id === req.params.id
+  );
+
+  if (i < 0) {
+    return res.status(404).json({
+      error: "Match not found."
+    });
+  }
+
+  db.matches.splice(i, 1);
+  log("MATCH_DELETED", req.params.id);
+  await save();
+
+  res.json({ ok: true });
+}));
+
+// UPDATE TEAM CAPTAIN
+app.patch("/api/teams/:code", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const t = db.teams.find(
+    x => x.code === req.params.code
+  );
+  const captain = clean(req.body.captain);
+
+  if (!t) {
+    return res.status(404).json({
+      error: "Team not found."
+    });
+  }
+
+  if (!captain) {
+    return res.status(400).json({
+      error: "Captain name is required."
+    });
+  }
+
+  t.captain = captain;
+  log("CAPTAIN_UPDATED", `${t.code}: ${captain}`);
+  await save();
+
+  res.json({ team: t });
+}));
+
+// SAVE PLAYER PERFORMANCE
+app.post("/api/players/:id/performance", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const p = findPlayer(req.params.id);
+
+  if (!p) {
+    return res.status(404).json({
+      error: "Player not found."
+    });
+  }
+
+  const matchId = clean(req.body.matchId);
+  const date = clean(req.body.date);
+
+  const runs = Number(req.body.runs);
+  const wickets = Number(req.body.wickets);
+  const ballsFaced = Number(req.body.ballsFaced);
+
+  if (
+    !matchId ||
+    !date ||
+    ![runs, wickets, ballsFaced].every(Number.isInteger) ||
+    runs < 0 ||
+    wickets < 0 ||
+    ballsFaced < 0
+  ) {
+    return res.status(400).json({
+      error: "Enter match, date, runs, wickets and balls faced using valid non-negative whole numbers."
+    });
+  }
+
+  const match = db.matches.find(
+    m => m.id === matchId
+  );
+
+  if (!match) {
+    return res.status(404).json({
+      error: "Match not found."
+    });
+  }
+
+  if (
+    match.teamA !== p.teamCode &&
+    match.teamB !== p.teamCode
+  ) {
+    return res.status(400).json({
+      error: "Player's team did not play this match."
+    });
+  }
+
+  p.performances = Array.isArray(p.performances)
+    ? p.performances : [];
+
+  const rec = {
+    matchId,
+    matchLabel: `${match.teamA} vs ${match.teamB}`,
+    date,
+    runs,
+    wickets,
+    ballsFaced,
+    updatedAt: new Date().toISOString()
+  };
+
+  const old = p.performances.findIndex(
+    x => x.matchId === matchId
+  );
+
+  if (old >= 0) {
+    p.performances[old] = rec;
+  } else {
+    p.performances.unshift(rec);
+  }
+
+  log("PLAYER_PERFORMANCE_SAVED", `${p.name}: ${matchId}`);
+  await save();
+
+  res.json({
+    performance: rec,
+    stats: playerStats(p)
+  });
+}));
+
+// DELETE PLAYER PERFORMANCE
+app.delete(
+  "/api/players/:id/performance/:matchId",
+  auth,
+  ownerOnly,
+  asyncRoute(async (req, res) => {
+    const p = findPlayer(req.params.id);
+
+    if (!p) {
+      return res.status(404).json({
+        error: "Player not found."
+      });
+    }
+
+    p.performances = (p.performances || []).filter(
+      x => x.matchId !== req.params.matchId
+    );
+
+    await save();
+    res.json({ ok: true });
+  })
+);
+
+// POINTS TABLE
+app.get("/api/points", auth, ownerOnly, (_, res) => {
+  res.json(pointsTable());
+});
+
+
+// COMMUNITY POSTS
+
+app.get("/api/community/posts", auth, playerOnly, (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({
+      error: "Account unavailable."
+    });
+  }
+
+  const posts = Array.isArray(db.communityPosts)
+    ? db.communityPosts : [];
+
+  res.json({
+    posts: posts.slice(0, 100)
+  });
+});
+
+app.post("/api/community/posts", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({
+      error: "Account unavailable."
+    });
+  }
+
+  const text = clean(req.body.text);
+  const link = clean(req.body.link);
+  const image = String(req.body.image || "");
+
+  if (text.length > 1200 || link.length > 2000) {
+    return res.status(400).json({
+      error: "Post text or link is too long."
+    });
+  }
+
+  if (!text && !link && !image) {
+    return res.status(400).json({
+      error: "Write something before publishing."
+    });
+  }
+
+  if (link) {
+    try {
+      const parsed = new URL(link);
+
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error("Invalid link");
+      }
+    } catch {
+      return res.status(400).json({
+        error: "Enter a valid website URL."
+      });
+    }
+  }
+
+  // Images need separate file storage.
+  // The current database stores all data in one Firestore document.
+  if (image) {
+    return res.status(400).json({
+      error: "Image uploads are not enabled yet. Publish text or a website link."
+    });
+  }
+
+  db.communityPosts = Array.isArray(db.communityPosts)
+    ? db.communityPosts : [];
+
+  const post = {
+    id: id(),
+    playerId: player.id,
+    authorName: player.name,
+    text,
+    link,
+    image: "",
+    createdAt: new Date().toISOString()
+  };
+
+  db.communityPosts.unshift(post);
+  db.communityPosts = db.communityPosts.slice(0, 200);
+
+  log("COMMUNITY_POST_CREATED", post.id, player.name);
+
+  await save();
+
+  res.status(201).json({
+    ok: true,
+    post
+  });
+}));
+// API 404
+app.use((req, res) => {
+  res.status(404).json({ error: "API not found." });
+});
+
+// ERROR HANDLER
+app.use((err, req, res, next) => {
+  console.error("Server error:", err.message);
+
+  if (res.headersSent) return next(err);
+
+  res.status(500).json({
+    error: "Server error. Please try again."
+  });
+});
+
+// Initialize database once per running function instance
+let initializationPromise;
+
+async function initialize() {
+  if (!initializationPromise) {
+    initializationPromise = loadDatabase(seed).then((data) => {
+      db = data;
+      console.log("Firestore database loaded.");
+      console.log("Teams:", db.teams.length);
+      console.log("Players:", db.players.length);
+      console.log("Matches:", db.matches.length);
+    }).catch((error) => {
+      initializationPromise = null;
+      throw error;
+    });
+  }
+
+  return initializationPromise;
+}
+
+module.exports = { app, initialize };
+
+
+
