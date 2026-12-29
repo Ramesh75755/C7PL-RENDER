@@ -908,8 +908,6 @@ asyncRoute(async (req, res) => {
     result: winner,
     completedAt: winner ? new Date().toISOString() : null,
     pointsCountedAt: winner ? new Date().toISOString() : null,
-    completedAt: winner ? new Date().toISOString() : null,
-    pointsCountedAt: winner ? new Date().toISOString() : null,
     activeInnings: 0
   };
 
@@ -1246,6 +1244,23 @@ app.delete(
 app.get("/api/points", auth, ownerOnly, (_, res) => {
   res.json(pointsTable());
 });
+
+app.post("/api/points/reset", auth, ownerOnly, asyncRoute(async (req, res) => {
+  if (req.body.confirmation !== "RESET") {
+    return res.status(400).json({ error: "Type RESET to confirm." });
+  }
+
+  db.pointsResetAt = new Date().toISOString();
+
+  log("POINTS_TABLE_RESET", db.pointsResetAt);
+  await save();
+
+  res.json({
+    ok: true,
+    message: "New Points Table started. Match History, Scores and Results are preserved.",
+    points: pointsTable()
+  });
+}));
 
 
 

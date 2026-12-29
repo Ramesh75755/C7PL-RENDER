@@ -243,14 +243,6 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
   <p class="muted">
    Start a new points table without deleting Match History, Scores or Results.
   </p>
-  <div class="actions">
-   <button class="red" type="button" id="resetPointsBtn">
-    RESET POINTS TABLE
-   </button>
-  </div>
-  <p class="muted">
-   This resets team standings and statistics only. Match History, Scores and Results will remain unchanged.
-  </p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>RUN +/-</th><th>NRR</th></tr></thead><tbody id="pointsBody"></tbody></table></div>
  </div>
 </section>
@@ -438,28 +430,7 @@ async function resetPointsTable() {
  } catch (error) {
   alert(error.message || "Could not reset Points Table.");
  }
-}
-async function resetPointsTable() {
- const answer = prompt(
-  "This will start a completely new Points Table.\n\nPrevious Match History, Scores, Results and Player Records will NOT be deleted.\n\nType RESET to continue:"
- );
-
- if (answer !== "RESET") return;
-
- try {
-  const result = await api("/points/reset", {
-   method: "POST",
-   body: JSON.stringify({ confirmation: "RESET" })
-  });
-
-  await refresh();
-
-  alert(result.message);
- } catch (error) {
-  alert(error.message || "Points Table reset failed.");
- }
-}
-function renderOwner(){
+}function renderOwner(){
  let ms=data.matches||[];
  let pts=data.points||[];
 
@@ -862,8 +833,6 @@ $("communityForm").onsubmit=async e=>{
   await loadCommunityPosts("communityFeed",false);
  }catch(err){status.textContent=err.message;}
 };
-
-$("resetPointsBtn").onclick=resetPointsTable;
 
 $("resetPointsBtn").onclick=resetPointsTable;
 $("createPlayer").onclick=createPlayer;
