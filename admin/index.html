@@ -179,10 +179,36 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
   <div class="row">
    <div><label>Team A</label><select id="teamA"></select></div>
    <div><label>Team B</label><select id="teamB"></select></div>
-   <div><label>Date</label><input id="date" type="date"></div>
+   <div><label>Match Date</label><input id="date" type="date"></div>
    <div><label>Overs</label><input id="overs" type="number" min="1" max="50" value="6"></div>
-   <button id="createMatch">CREATE</button>
+
+   <div>
+    <label>Session</label>
+    <select id="session">
+     <option value="1">1st Session</option>
+     <option value="2">2nd Session</option>
+    </select>
+   </div>
+
+   <div>
+    <label>Match Stage</label>
+    <select id="stage">
+     <option value="LEAGUE">Normal Match</option>
+     <option value="SEMI_FINAL">Semi-Final</option>
+     <option value="FINAL">Final</option>
+    </select>
+   </div>
+
+   <div>
+    <label>Session Winner</label>
+    <select id="winner">
+     <option value="">Not Decided Yet</option>
+    </select>
+   </div>
+
+   <button id="createMatch">CREATE MATCH</button>
   </div>
+  <p class="muted">Select the session, match stage and winner. Leave the winner undecided if the match is not finished.</p>
  </div>
  <div class="panel"><h3>MATCH CONTROL</h3><div id="matchesList"></div></div>
 </section>
@@ -492,6 +518,7 @@ async function saveGroup(groupId,derived,isOpen){
 async function refreshOwner(){
  data=await api("/dashboard");
  renderOwner();
+ updateMatchWinnerOptions();
  await loadCommunityPosts("communityAdminFeed",true);
 }
 
@@ -704,6 +731,40 @@ $("communityForm").onsubmit=async e=>{
 
 $("createPlayer").onclick=createPlayer;
 
+function updateMatchWinnerOptions() {
+ const winnerSelect = $("winner");
+ if (!winnerSelect) return;
+
+ const previous = winnerSelect.value;
+
+ winnerSelect.innerHTML =
+  '<option value="">Not Decided Yet</option>';
+
+ ["teamA", "teamB"].forEach(teamId => {
+  const select = $(teamId);
+  const code = select.value;
+
+  if (!code) return;
+
+  const selected = select.options[select.selectedIndex];
+  const label = selected ? selected.textContent : code;
+
+  const option = document.createElement("option");
+  option.value = code;
+  option.textContent = label + " - Winner";
+
+  winnerSelect.appendChild(option);
+ });
+
+ if ([...winnerSelect.options].some(
+  option => option.value === previous
+ )) {
+  winnerSelect.value = previous;
+ }
+}
+
+$("teamA").addEventListener("change", updateMatchWinnerOptions);
+$("teamB").addEventListener("change", updateMatchWinnerOptions);
 $("createMatch").onclick=async()=>{
  try{
   await api("/matches",{
@@ -712,7 +773,10 @@ $("createMatch").onclick=async()=>{
     teamA:$("teamA").value,
     teamB:$("teamB").value,
     date:$("date").value,
-    maxOvers:$("overs").value
+    maxOvers:$("overs").value,
+    session:Number($("session").value),
+    stage:$("stage").value,
+    winner:$("winner").value || null
    })
   });
   refresh();
