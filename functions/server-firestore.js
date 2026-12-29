@@ -1,4 +1,4 @@
-﻿
+
 require("dotenv").config();
 
 const express = require("express");
@@ -22,6 +22,7 @@ const seed = {
   ],
   players: [],
   matches: [],
+  communityPosts: [],
   audit: [],
   loginHistory: []
 };
@@ -1221,6 +1222,99 @@ app.get("/api/points", auth, ownerOnly, (_, res) => {
   res.json(pointsTable());
 });
 
+
+// COMMUNITY POSTS
+
+app.get("/api/community/posts", auth, playerOnly, (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({
+      error: "Account unavailable."
+    });
+  }
+
+  const posts = Array.isArray(db.communityPosts)
+    ? db.communityPosts : [];
+
+  res.json({
+    posts: posts.slice(0, 100)
+  });
+});
+
+app.post("/api/community/posts", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({
+      error: "Account unavailable."
+    });
+  }
+
+  const text = clean(req.body.text);
+  const link = clean(req.body.link);
+  const image = String(req.body.image || "");
+
+  if (text.length > 1200 || link.length > 2000) {
+    return res.status(400).json({
+      error: "Post text or link is too long."
+    });
+  }
+
+  if (!text && !link && !image) {
+    return res.status(400).json({
+      error: "Write something before publishing."
+    });
+  }
+
+  if (link) {
+    try {
+      const parsed = new URL(link);
+
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error("Invalid link");
+      }
+    } catch {
+      return res.status(400).json({
+        error: "Enter a valid website URL."
+      });
+    }
+  }
+
+  // Images need separate file storage.
+  // The current database stores all data in one Firestore document.
+  if (image) {
+    return res.status(400).json({
+      error: "Image uploads are not enabled yet. Publish text or a website link."
+    });
+  }
+
+  db.communityPosts = Array.isArray(db.communityPosts)
+    ? db.communityPosts : [];
+
+  const post = {
+    id: id(),
+    playerId: player.id,
+    authorName: player.name,
+    text,
+    link,
+    image: "",
+    createdAt: new Date().toISOString()
+  };
+
+  db.communityPosts.unshift(post);
+  db.communityPosts = db.communityPosts.slice(0, 200);
+
+  log("COMMUNITY_POST_CREATED", post.id, player.name);
+
+  await save();
+
+  res.status(201).json({
+    ok: true,
+    post
+  });
+}));
 // API 404
 app.use((req, res) => {
   res.status(404).json({ error: "API not found." });
