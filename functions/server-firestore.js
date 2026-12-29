@@ -876,6 +876,11 @@ asyncRoute(async (req, res) => {
     Math.min(50, Number(req.body.maxOvers) || 6)
   );
 
+  const sessionNumber = Math.max(
+    1,
+    Math.min(20, Number(req.body.session) || 1)
+  );
+
   const m = {
     id: id(),
     date: req.body.date ||
@@ -883,8 +888,8 @@ asyncRoute(async (req, res) => {
     teamA,
     teamB,
     maxOvers,
-    session: Math.max(1, Math.min(4, Number(req.body.session) || 1)),
-    sessionLabel: `${Math.max(1, Math.min(4, Number(req.body.session) || 1))}${({1:"st",2:"nd",3:"rd",4:"th"})[Math.max(1, Math.min(4, Number(req.body.session) || 1))]} Session`,
+    session: sessionNumber,
+    sessionLabel: `${sessionNumber}${sessionNumber === 1 ? "st" : sessionNumber === 2 ? "nd" : sessionNumber === 3 ? "rd" : "th"} Session`,
     matchType: req.body.matchType === "TEST" ? "TEST" : "NORMAL",
     stage: ["LEAGUE", "SEMI_FINAL", "FINAL"].includes(req.body.stage) ? req.body.stage : "LEAGUE",
     status: winner ? "COMPLETED" : "UPCOMING",

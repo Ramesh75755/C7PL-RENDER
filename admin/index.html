@@ -187,6 +187,24 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
     <select id="session">
      <option value="1">1st Session</option>
      <option value="2">2nd Session</option>
+     <option value="3">3rd Session</option>
+     <option value="4">4th Session</option>
+     <option value="5">5th Session</option>
+     <option value="6">6th Session</option>
+     <option value="7">7th Session</option>
+     <option value="8">8th Session</option>
+     <option value="9">9th Session</option>
+     <option value="10">10th Session</option>
+     <option value="11">11th Session</option>
+     <option value="12">12th Session</option>
+     <option value="13">13th Session</option>
+     <option value="14">14th Session</option>
+     <option value="15">15th Session</option>
+     <option value="16">16th Session</option>
+     <option value="17">17th Session</option>
+     <option value="18">18th Session</option>
+     <option value="19">19th Session</option>
+     <option value="20">20th Session</option>
     </select>
    </div>
 
@@ -302,10 +320,7 @@ function matchCard(m) {
  const sessionNumber = Number(m.session || 0);
 
  const sessionLabel = m.sessionLabel ||
-  (sessionNumber === 1 ? "1st Session" :
-   sessionNumber === 2 ? "2nd Session" :
-   sessionNumber ? `Session ${sessionNumber}` :
-   "Session not specified");
+  (sessionNumber ? `${sessionNumber}${sessionNumber === 1 ? "st" : sessionNumber === 2 ? "nd" : sessionNumber === 3 ? "rd" : "th"} Session` : "Session Not Specified");
 
  const stageLabel = ({
   LEAGUE: "Normal Match",
@@ -334,7 +349,6 @@ function matchCard(m) {
   : "Not Recorded Yet";
 
  return `<article class="match">
-
   <div class="top">
    <b>${esc(team(m.teamA))} vs ${esc(team(m.teamB))}</b>
    <span class="muted">${esc(m.date || "Date Not Set")} | ${esc(statusLabel)}</span>
@@ -363,8 +377,8 @@ function matchCard(m) {
    <div class="notice">
     <b>Current Innings:</b>
     ${m.activeInnings === 1
-     ? esc(team(m.teamB))
-     : esc(team(m.teamA))}
+      ? esc(team(m.teamB))
+      : esc(team(m.teamA))}
    </div>
 
    <div class="actions">
@@ -384,7 +398,6 @@ function matchCard(m) {
   <div class="actions">
    <button class="red" onclick="deleteMatch('${m.id}')">DELETE MATCH</button>
   </div>
-
  </article>`;
 }
 function renderOwner(){
@@ -401,6 +414,7 @@ function renderOwner(){
  $("teamA").innerHTML=data.teams.map(t=>`<option value="${t.code}">${esc(t.name)}</option>`).join("");
  $("teamB").innerHTML=data.teams.map(t=>`<option value="${t.code}">${esc(t.name)}</option>`).join("");
  $("teamB").selectedIndex=1;
+ updateMatchWinnerOptions();
 
  $("matchesList").innerHTML=ms.map(matchCard).join("")||"No matches yet.";
  $("recent").innerHTML=ms.slice(0,3).map(matchCard).join("")||"No matches yet.";
@@ -798,28 +812,32 @@ function updateMatchWinnerOptions() {
 
  const previous = winnerSelect.value;
 
+ const eligible = new Set(
+  ["teamA", "teamB"]
+   .map(id => $(id).value)
+   .filter(Boolean)
+ );
+
  winnerSelect.innerHTML =
   '<option value="">Not Decided Yet</option>';
 
- ["teamA", "teamB"].forEach(teamId => {
-  const select = $(teamId);
-  const code = select.value;
-
-  if (!code) return;
-
-  const selected = select.options[select.selectedIndex];
-  const label = selected ? selected.textContent : code;
-
+ (data?.teams || []).forEach(t => {
   const option = document.createElement("option");
-  option.value = code;
-  option.textContent = label + " - Winner";
+
+  option.value = t.code;
+
+  const canWin = eligible.has(t.code);
+
+  option.textContent = canWin
+   ? `${t.name} - Eligible Winner`
+   : `${t.name} - Not Playing`;
+
+  option.disabled = !canWin;
 
   winnerSelect.appendChild(option);
  });
 
- if ([...winnerSelect.options].some(
-  option => option.value === previous
- )) {
+ if (eligible.has(previous)) {
   winnerSelect.value = previous;
  }
 }
