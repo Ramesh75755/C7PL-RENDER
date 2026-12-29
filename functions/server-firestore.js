@@ -426,6 +426,71 @@ app.get("/api/player/me", auth, playerOnly, (req, res) => {
   });
 });
 
+// PLAYER LEADERBOARD
+app.get("/api/players/leaderboard", auth, playerOnly, (req, res) => {
+  const players = db.players
+    .filter(p => p.status === "ACTIVE")
+    .map(p => {
+      const performances = Array.isArray(p.performances)
+        ? p.performances
+        : [];
+
+      const stats = playerStats(p);
+
+      return {
+        id: p.id,
+        name: p.name,
+        teamCode: p.teamCode,
+        jersey: p.jersey || "",
+        ...stats,
+        totalFours: performances.reduce(
+          (sum, x) => sum + Number(x.fours || 0), 0
+        ),
+        totalSixes: performances.reduce(
+          (sum, x) => sum + Number(x.sixes || 0), 0
+        )
+      };
+    });
+
+  const runsRanking = [...players].sort(
+    (a, b) => b.totalRuns - a.totalRuns
+  );
+
+  const wicketsRanking = [...players].sort(
+    (a, b) => b.totalWickets - a.totalWickets
+  );
+
+  const rankedPlayers = players.map(p => ({
+    ...p,
+    runsRank: runsRanking.findIndex(x => x.id === p.id) + 1,
+    wicketsRank: wicketsRanking.findIndex(x => x.id === p.id) + 1
+  }));
+
+  res.json({
+    totalPlayers: players.length,
+    totalRuns: players.reduce(
+      (sum, p) => sum + p.totalRuns, 0
+    ),
+    totalWickets: players.reduce(
+      (sum, p) => sum + p.totalWickets, 0
+    ),
+    runsRanking: rankedPlayers
+      .slice()
+      .sort((a, b) => b.totalRuns - a.totalRuns),
+    wicketsRanking: rankedPlayers
+      .slice()
+      .sort((a, b) => b.totalWickets - a.totalWickets),
+    players: rankedPlayers
+  });
+});
+
+// PLAYER POINTS TABLE
+app.get("/api/player/points", auth, playerOnly, (req, res) => {
+  res.json({
+    points: pointsTable()
+  });
+});
+
 // CREATE PLAYER
 app.post("/api/players", auth, ownerOnly,
 asyncRoute(async (req, res) => {
@@ -1028,5 +1093,6 @@ async function initialize() {
 }
 
 module.exports = { app, initialize };
+
 
 
