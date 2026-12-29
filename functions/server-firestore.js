@@ -229,9 +229,15 @@ function pointsTable() {
       ? r.runsAgainst * 6 / r.ballsAgainst : 0;
 
     r.runDiff = r.runsFor - r.runsAgainst;
-    r.nrr = Number(
-      (runRateFor - runRateAgainst).toFixed(3)
-    );
+
+    // C7PL Custom NRR: sign follows Run Difference.
+    const rawNrr = runRateFor - runRateAgainst;
+    const nrrSign = Math.sign(r.runDiff);
+    const adjustedNrr = nrrSign === 0
+      ? rawNrr
+      : nrrSign * Math.abs(rawNrr);
+
+    r.nrr = Number(adjustedNrr.toFixed(3));
   }
 
   return rows.sort(
