@@ -190,7 +190,7 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
 <section id="points" class="tab hidden">
  <div class="panel">
   <h3>PREMIUM POINTS TABLE</h3>
-  <p class="muted">Win: 2 points ┬╖ Tie: 1 point ┬╖ Loss: 0 points. Ranking: Points first, NRR second.</p>
+  <p class="muted">Win: 2 points  |  Tie: 1 point  |  Loss: 0 points. Ranking: Points first, NRR second.</p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>RUN +/-</th><th>NRR</th></tr></thead><tbody id="pointsBody"></tbody></table></div>
  </div>
 </section>
@@ -202,7 +202,7 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
   <div id="groupsList"><p class="muted">Loading groups...</p></div>
  </div>
 </section>
-<section id="communityAdmin" class="tab hidden"><div class="panel"><div class="top"><div><h3>PLAYER COMMUNITY ΓÇö POST MODERATION</h3><p class="muted">Review all player posts. As Owner, you can delete any post from this page.</p></div><button type="button" class="alt" onclick="loadCommunityPosts('communityAdminFeed',true)">REFRESH POSTS</button></div><div id="communityAdminFeed"><p class="muted">Loading community posts...</p></div></div></section>
+<section id="communityAdmin" class="tab hidden"><div class="panel"><div class="top"><div><h3>PLAYER COMMUNITY - POST MODERATION</h3><p class="muted">Review all player posts. As Owner, you can delete any post from this page.</p></div><button type="button" class="alt" onclick="loadCommunityPosts('communityAdminFeed',true)">REFRESH POSTS</button></div><div id="communityAdminFeed"><p class="muted">Loading community posts...</p></div></div></section>
 <section id="playerHome" class="hidden">
  <div class="panel"><h3>PLAYER PROFILE</h3><div id="playerProfile"></div></div>
  <div class="panel"><h3>TEAM PERFORMANCE</h3><div id="playerStats"></div></div>
@@ -276,7 +276,7 @@ function matchCard(m){
  return `<article class="match">
   <div class="top">
    <b>${esc(team(m.teamA))} vs ${esc(team(m.teamB))}</b>
-   <span class="muted">${esc(m.date)} ┬╖ ${m.status}</span>
+   <span class="muted">${esc(m.date)}  |  ${m.status}</span>
   </div>
   <div class="score">
    ${a?`${a.runs}/${a.wickets} (${overText(a.balls)})`:"ΓÇö"}
@@ -332,7 +332,7 @@ function renderOwner(){
 
  $("historyList").innerHTML=(data.loginHistory||[]).map(h=>`
   <div class="player">
-   <b>${esc(h.email)}</b> ┬╖ ${h.role} ┬╖ ${h.success?"SUCCESS":"FAILED"}
+   <b>${esc(h.email)}</b>  |  ${h.role}  |  ${h.success?"SUCCESS":"FAILED"}
    <div class="muted">${new Date(h.at).toLocaleString()}</div>
   </div>`).join("")||"No login activity yet.";
 }
@@ -395,7 +395,7 @@ function playerCard(p){
   <div class="top">
    <div>
     <b>${esc(p.name)}</b>
-    <div class="muted">${esc(p.email)} ┬╖ ${esc(team(p.teamCode))} ┬╖ ${esc(p.role||"Batter")} ┬╖ Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)} ┬╖ Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
+    <div class="muted">${esc(p.email)}  |  ${esc(team(p.teamCode))}  |  ${esc(p.role||"Batter")}  |  Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)}  |  Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
    </div>
    ${statusBadge(p.status)}
   </div>
@@ -413,7 +413,7 @@ function userCard(p){
   <div class="top">
    <div>
     <b>${esc(p.name)}</b>
-    <div class="muted">${esc(p.email)} ┬╖ ${esc(team(p.teamCode))} ┬╖ ${esc(p.role||"Batter")} ┬╖ Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)} ┬╖ Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
+    <div class="muted">${esc(p.email)}  |  ${esc(team(p.teamCode))}  |  ${esc(p.role||"Batter")}  |  Runs ${(p.performances||[]).reduce((a,x)=>a+Number(x.runs||0),0)}  |  Wickets ${(p.performances||[]).reduce((a,x)=>a+Number(x.wickets||0),0)}</div>
    </div>
    ${statusBadge(p.status)}
   </div>
@@ -431,7 +431,7 @@ async function loadCommunityPosts(targetId, ownerMode=false){
  try{
   const d=await api("/community/posts");
   target.innerHTML=(d.posts||[]).map(p=>`<article class="community-post">
-   <div class="community-meta"><b>${esc(p.authorName)}</b> ┬╖ ${esc(p.teamCode)} ┬╖ ${new Date(p.createdAt).toLocaleString()}</div>
+   <div class="community-meta"><b>${esc(p.authorName)}</b>  |  ${esc(p.teamCode)}  |  ${new Date(p.createdAt).toLocaleString()}</div>
    ${p.text?`<p>${esc(p.text).replace(/\n/g,"<br>")}</p>`:""}
    ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a></p>`:""}
    ${p.image?`<img src="${p.image}" alt="Community image" loading="lazy">`:""}
@@ -469,10 +469,10 @@ async function loadGroups(){
   const derived=["team","captains","all","community"].includes(g.type);
   return `<article class="player">
    <div class="top"><b>${esc(g.name)}</b><span class="badge">${g.open?"NO PASSWORD":"PASSWORD PROTECTED"}</span></div>
-   <p class="muted">${members.length} active member(s)${g.teamCode?" ┬╖ Team "+esc(g.teamCode):""}</p>
+   <p class="muted">${members.length} active member(s)${g.teamCode?"  |  Team "+esc(g.teamCode):""}</p>
    ${g.open?`<div class="notice">This group uses account access and has no group password.</div>`:`<label>Set / Change Group Password</label><input id="group-pass-${esc(g.id)}" type="password" minlength="6" placeholder="New password (leave blank to keep current)">`}
    ${derived?`<div class="notice">${g.type==="team"?"Team members are included automatically; you can also grant extra access below.":g.type==="captains"?"Captains are included automatically; you can also grant extra access below.":"All active players are included automatically."}</div>`:""}
-   ${g.type==="all"||g.type==="community"?"":`<label>Additional Player Access</label><div class="formgrid">${selectable.map(p=>`<label style="display:flex;align-items:center;gap:7px"><input style="width:auto" type="checkbox" class="group-member-${esc(g.id)}" value="${esc(p.id)}" ${(g.memberIds||[]).includes(p.id)?"checked":""}>${esc(p.name)} ┬╖ ${esc(p.teamCode)}</label>`).join("")||"No active players"}</div>`}
+   ${g.type==="all"||g.type==="community"?"":`<label>Additional Player Access</label><div class="formgrid">${selectable.map(p=>`<label style="display:flex;align-items:center;gap:7px"><input style="width:auto" type="checkbox" class="group-member-${esc(g.id)}" value="${esc(p.id)}" ${(g.memberIds||[]).includes(p.id)?"checked":""}>${esc(p.name)}  |  ${esc(p.teamCode)}</label>`).join("")||"No active players"}</div>`}
    <div class="actions"><button onclick="saveGroup('${esc(g.id)}',${derived?"true":"false"},${g.open?"true":"false"})">SAVE GROUP</button></div>
   </article>`;
  }).join("")||"No groups configured.";
@@ -510,19 +510,19 @@ async function refresh(){
 
   $("playerProfile").innerHTML=`
    <h2>${esc(d.player.name)}</h2>
-   <p>${esc(d.player.email)} ┬╖ ${esc(team(d.player.teamCode))} ┬╖ ${esc(d.player.role||"Batter")}</p>
+   <p>${esc(d.player.email)}  |  ${esc(team(d.player.teamCode))}  |  ${esc(d.player.role||"Batter")}</p>
    <span class="badge">ACTIVE PLAYER</span>
    <h3>CAREER STATS</h3>
-   <p>Total Runs: ${d.stats.totalRuns} ┬╖ Wickets: ${d.stats.totalWickets} ┬╖ Balls Faced: ${d.stats.ballsFaced} ┬╖ Strike Rate: ${d.stats.strikeRate}</p>
+   <p>Total Runs: ${d.stats.totalRuns}  |  Wickets: ${d.stats.totalWickets}  |  Balls Faced: ${d.stats.ballsFaced}  |  Strike Rate: ${d.stats.strikeRate}</p>
    <h3>MATCH-BY-MATCH PERFORMANCE</h3>
-   ${(d.performances||[]).map(x=>`<div class="player">${esc(x.date)} ┬╖ ${esc(x.matchLabel)}<br>Runs: ${x.runs} ┬╖ Wickets: ${x.wickets} ┬╖ Balls: ${x.ballsFaced}</div>`).join("")||"No performance records yet."}`;
+   ${(d.performances||[]).map(x=>`<div class="player">${esc(x.date)}  |  ${esc(x.matchLabel)}<br>Runs: ${x.runs}  |  Wickets: ${x.wickets}  |  Balls: ${x.ballsFaced}</div>`).join("")||"No performance records yet."}`;
 
   $("playerStats").innerHTML=d.points
-   ?`<b>${esc(d.points.name)}</b> ┬╖ ${d.points.points} points ┬╖ NRR ${d.points.nrr>0?"+":""}${d.points.nrr.toFixed(3)}`
+   ?`<b>${esc(d.points.name)}</b>  |  ${d.points.points} points  |  NRR ${d.points.nrr>0?"+":""}${d.points.nrr.toFixed(3)}`
    :"No team stats yet.";
 
   $("playerMatches").innerHTML=(d.matches||[]).map(m=>
-   `<div class="player">${esc(team(m.teamA))} vs ${esc(team(m.teamB))} ┬╖ ${m.status}</div>`
+   `<div class="player">${esc(team(m.teamA))} vs ${esc(team(m.teamB))}  |  ${m.status}</div>`
   ).join("")||"No matches yet.";
   await loadCommunityPosts("communityFeed",false);
  }

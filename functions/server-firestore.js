@@ -1223,9 +1223,134 @@ app.get("/api/points", auth, ownerOnly, (_, res) => {
 });
 
 
+
+// ADMIN GROUP MANAGEMENT
+
+app.get("/api/groups", auth, ownerOnly, (req, res) => {
+  const activePlayers = db.players.filter(
+    player => player.status === "ACTIVE"
+  );
+
+  const groups = (db.groups || []).map(group => {
+    const explicitIds = new Set(group.memberIds || []);
+
+    const members = activePlayers.filter(player => {
+      const team = db.teams.find(
+        t => t.code === player.teamCode
+      );
+
+      const automaticMember =
+        group.type === "all" ||
+        group.type === "community" ||
+        (group.type === "team" &&
+          player.teamCode === group.teamCode) ||
+        (group.type === "captains" &&
+          team &&
+          clean(team.captain).toLowerCase() ===
+          clean(player.name).toLowerCase());
+
+      return automaticMember || explicitIds.has(player.id);
+    }).map(player => ({
+      id: player.id,
+      name: player.name,
+      teamCode: player.teamCode
+    }));
+
+    const { passwordHash, ...safeGroup } = group;
+
+    return {
+      ...safeGroup,
+      memberIds: Array.isArray(group.memberIds)
+        ? group.memberIds : [],
+      members
+    };
+  });
+
+  res.json({ groups });
+});
+
+app.put("/api/groups/:id", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const group = findPlayerGroup(req.params.id);
+
+  if (!group) {
+    return res.status(404).json({
+      error: "Group not found."
+    });
+  }
+
+  const activeIds = new Set(
+    db.players
+      .filter(p => p.status === "ACTIVE")
+      .map(p => p.id)
+  );
+
+  if (Array.isArray(req.body.memberIds)) {
+    group.memberIds = [
+      ...new Set(
+        req.body.memberIds
+          .map(String)
+          .filter(playerId => activeIds.has(playerId))
+      )
+    ];
+  }
+
+  if (req.body.password !== undefined) {
+    const password = String(req.body.password || "");
+
+    if (password.length > 0) {
+      if (password.length < 6) {
+        return res.status(400).json({
+          error: "Group password must contain at least 6 characters."
+        });
+      }
+
+      group.passwordHash = await bcrypt.hash(password, 10);
+      group.open = false;
+    }
+  }
+
+  if (req.body.open === true) {
+    group.open = true;
+    delete group.passwordHash;
+  }
+
+  await save();
+
+  const { passwordHash, ...safeGroup } = group;
+
+  res.json({
+    ok: true,
+    message: "Group updated successfully.",
+    group: safeGroup
+  });
+}));
+
 // COMMUNITY POSTS
 
-app.get("/api/community/posts", auth, playerOnly, (req, res) => {
+app.get("/api/community/posts", auth, (req, res) => {
+  const allPosts = (db.communityPosts || [])
+    .slice(0, 100)
+    .map(post => {
+      const author = findPlayer(post.playerId || post.authorId);
+
+      return {
+        ...post,
+        authorId: post.authorId || post.playerId || "",
+        teamCode: post.teamCode || author?.teamCode || ""
+      };
+    });
+
+  if (req.user?.role === "owner") {
+    return res.json({ posts: allPosts });
+  }
+
+  if (req.user?.role !== "player") {
+    return res.status(403).json({
+      error: "Account access required."
+    });
+  }
+
   const player = findPlayer(req.user.id);
 
   if (!player || player.status !== "ACTIVE") {
@@ -1234,14 +1359,8 @@ app.get("/api/community/posts", auth, playerOnly, (req, res) => {
     });
   }
 
-  const posts = Array.isArray(db.communityPosts)
-    ? db.communityPosts : [];
-
-  res.json({
-    posts: posts.slice(0, 100)
-  });
+  res.json({ posts: allPosts });
 });
-
 app.post("/api/community/posts", auth, playerOnly,
 asyncRoute(async (req, res) => {
   const player = findPlayer(req.user.id);
@@ -1315,6 +1434,34 @@ asyncRoute(async (req, res) => {
     post
   });
 }));
+
+app.delete("/api/community/posts/:id", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  db.communityPosts = Array.isArray(db.communityPosts)
+    ? db.communityPosts : [];
+
+  const index = db.communityPosts.findIndex(
+    post => post.id === req.params.id
+  );
+
+  if (index < 0) {
+    return res.status(404).json({
+      error: "Community post not found."
+    });
+  }
+
+  const [deletedPost] = db.communityPosts.splice(index, 1);
+
+  log("COMMUNITY_POST_DELETED", deletedPost.id, "owner");
+
+  await save();
+
+  res.json({
+    ok: true,
+    message: "Community post deleted successfully."
+  });
+}));
+
 // API 404
 app.use((req, res) => {
   res.status(404).json({ error: "API not found." });
