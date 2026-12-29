@@ -235,6 +235,14 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
  <div class="panel">
   <h3>PREMIUM POINTS TABLE</h3>
   <p class="muted">Win: 2 points  |  Tie: 1 point  |  Loss: 0 points. Ranking: Points first, NRR second.</p>
+  <div class="actions">
+   <button class="red" type="button" id="resetPointsBtn">
+    RESET POINTS TABLE
+   </button>
+  </div>
+  <p class="muted">
+   This resets team standings and statistics only. Match History, Scores and Results will remain unchanged.
+  </p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>PTS</th><th>RUN +/-</th><th>NRR</th></tr></thead><tbody id="pointsBody"></tbody></table></div>
  </div>
 </section>
@@ -399,6 +407,29 @@ function matchCard(m) {
    <button class="red" onclick="deleteMatch('${m.id}')">DELETE MATCH</button>
   </div>
  </article>`;
+}
+async function resetPointsTable() {
+ const confirmation = prompt(
+  "This will reset all team standings and statistics. Match History, Scores and Results will NOT be deleted.\n\nType RESET to confirm:"
+ );
+
+ if (confirmation !== "RESET") return;
+
+ try {
+  const result = await api("/points/reset", {
+   method: "POST",
+   body: JSON.stringify({ confirmation: "RESET" })
+  });
+
+  await refresh();
+
+  alert(
+   result.message ||
+   "Points Table reset successfully. Match History is preserved."
+  );
+ } catch (error) {
+  alert(error.message || "Could not reset Points Table.");
+ }
 }
 function renderOwner(){
  let ms=data.matches||[];
@@ -803,6 +834,8 @@ $("communityForm").onsubmit=async e=>{
   await loadCommunityPosts("communityFeed",false);
  }catch(err){status.textContent=err.message;}
 };
+
+$("resetPointsBtn").onclick=resetPointsTable;
 
 $("createPlayer").onclick=createPlayer;
 

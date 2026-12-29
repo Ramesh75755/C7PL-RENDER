@@ -895,6 +895,8 @@ asyncRoute(async (req, res) => {
     status: winner ? "COMPLETED" : "UPCOMING",
     innings: [],
     result: winner,
+    completedAt: winner ? new Date().toISOString() : null,
+    pointsCountedAt: winner ? new Date().toISOString() : null,
     activeInnings: 0
   };
 
