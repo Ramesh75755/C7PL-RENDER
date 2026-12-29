@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C7PL 3.0 ΓÇó League Console</title>
+<title>C7PL 3.0 | League Console</title>
 <style>
 :root{--ink:#35463e;--muted:#77867b;--sage:#dce5d1;--sage2:#edf0df;--cream:#f5f1df;--gold:#c6a86b;--deep:#34483d;--line:#d6ddcb;--white:#fffdf5;--red:#a34f4a;--green:#587b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -295,37 +295,98 @@ function statCard(label,value){
  return `<div class="stat"><b>${value}</b><span class="muted">${label}</span></div>`;
 }
 
-function matchCard(m){
- let a=m.innings?.find(i=>i.teamCode===m.teamA);
- let b=m.innings?.find(i=>i.teamCode===m.teamB);
+function matchCard(m) {
+ const a = m.innings?.find(i => i.teamCode === m.teamA);
+ const b = m.innings?.find(i => i.teamCode === m.teamB);
+
+ const sessionNumber = Number(m.session || 0);
+
+ const sessionLabel = m.sessionLabel ||
+  (sessionNumber === 1 ? "1st Session" :
+   sessionNumber === 2 ? "2nd Session" :
+   sessionNumber ? `Session ${sessionNumber}` :
+   "Session not specified");
+
+ const stageLabel = ({
+  LEAGUE: "Normal Match",
+  SEMI_FINAL: "Semi-Final",
+  FINAL: "Final"
+ })[m.stage] || "Normal Match";
+
+ const statusLabel = ({
+  UPCOMING: "Upcoming",
+  LIVE: "Live",
+  COMPLETED: "Completed"
+ })[m.status] || m.status || "Unknown";
+
+ const winnerLabel = m.result === "TIE"
+  ? "Match Tied"
+  : m.result
+   ? team(m.result) + " Won"
+   : "Not Decided Yet";
+
+ const scoreA = a
+  ? `${a.runs}/${a.wickets} (${overText(a.balls)} Overs)`
+  : "Not Recorded Yet";
+
+ const scoreB = b
+  ? `${b.runs}/${b.wickets} (${overText(b.balls)} Overs)`
+  : "Not Recorded Yet";
 
  return `<article class="match">
+
   <div class="top">
    <b>${esc(team(m.teamA))} vs ${esc(team(m.teamB))}</b>
-   <span class="muted">${esc(m.date)}  |  ${m.status}</span>
+   <span class="muted">${esc(m.date || "Date Not Set")} | ${esc(statusLabel)}</span>
   </div>
-  <div class="score">
-   ${a?`${a.runs}/${a.wickets} (${overText(a.balls)})`:"ΓÇö"}
+
+  <div class="notice">
+   <b>Session:</b> ${esc(sessionLabel)}
    &nbsp; | &nbsp;
-   ${b?`${b.runs}/${b.wickets} (${overText(b.balls)})`:"ΓÇö"}
+   <b>Match Stage:</b> ${esc(stageLabel)}
   </div>
-  ${m.status==="UPCOMING"?`<button onclick="startMatch('${m.id}')">START MATCH</button>`:""}
-  ${m.status==="LIVE"?`
-   <div class="notice">Scoring innings: ${m.activeInnings===1?esc(team(m.teamB)):esc(team(m.teamA))}</div>
+
+  <div class="score">
+   <div><b>${esc(team(m.teamA))}:</b> ${scoreA}</div>
+   <div><b>${esc(team(m.teamB))}:</b> ${scoreB}</div>
+  </div>
+
+  <div class="notice">
+   <b>Match Winner:</b> ${esc(winnerLabel)}
+  </div>
+
+  ${m.status === "UPCOMING"
+   ? `<button onclick="startMatch('${m.id}')">START MATCH</button>`
+   : ""}
+
+  ${m.status === "LIVE" ? `
+   <div class="notice">
+    <b>Current Innings:</b>
+    ${m.activeInnings === 1
+     ? esc(team(m.teamB))
+     : esc(team(m.teamA))}
+   </div>
+
    <div class="actions">
-    ${[0,1,2,3,4,6].map(n=>`<button class="alt" onclick="scoreBall('${m.id}',${n},false)">${n} RUN</button>`).join("")}
+    ${[0,1,2,3,4,6].map(n =>
+     `<button class="alt" onclick="scoreBall('${m.id}',${n},false)">${n} RUN</button>`
+    ).join("")}
     <button class="red" onclick="scoreBall('${m.id}',0,true)">WICKET</button>
    </div>
+
    <div class="actions">
     <button class="alt" onclick="chooseInnings('${m.id}',0)">SELECT TEAM A</button>
     <button class="alt" onclick="chooseInnings('${m.id}',1)">SELECT TEAM B</button>
     <button onclick="completeMatch('${m.id}')">COMPLETE MATCH</button>
-   </div>`:""}
-  ${m.status==="COMPLETED"?`<div class="notice">Result: ${m.result==="TIE"?"TIE":esc(team(m.result)+" WON")}</div>`:""}
-  <div class="actions"><button class="red" onclick="deleteMatch('${m.id}')">DELETE</button></div>
+   </div>
+  ` : ""}
+
+  <div class="actions">
+   <button class="red" onclick="deleteMatch('${m.id}')">DELETE MATCH</button>
+  </div>
+
  </article>`;
 }
-
 function renderOwner(){
  let ms=data.matches||[];
  let pts=data.points||[];
