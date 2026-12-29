@@ -491,6 +491,171 @@ app.get("/api/player/points", auth, playerOnly, (req, res) => {
   });
 });
 
+
+// PLAYER GROUPS AND LIVE CHAT
+
+function canAccessGroup(player, group) {
+  if (!player || !group) return false;
+
+  if (group.type === "team") {
+    return player.teamCode === group.teamCode;
+  }
+
+  if (group.type === "captains") {
+    const team = db.teams.find(t => t.code === player.teamCode);
+    return !!team &&
+      clean(team.captain).toLowerCase() ===
+      clean(player.name).toLowerCase();
+  }
+
+  return group.type === "all" || group.type === "community";
+}
+
+function findPlayerGroup(groupId) {
+  return (db.groups || []).find(g => g.id === groupId);
+}
+
+app.get("/api/player/groups", auth, playerOnly, (req, res) => {
+  const player = findPlayer(req.user.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  const groups = (db.groups || []).map(group => ({
+    id: group.id,
+    name: group.name,
+    isMember: canAccessGroup(player, group) ||
+      (group.memberIds || []).includes(player.id),
+    open: group.open !== false
+  }));
+
+  res.json({ groups });
+});
+
+app.post("/api/player/groups/:id/join", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!canAccessGroup(player, group) &&
+      !(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "You do not have access to this group."
+    });
+  }
+
+  if (group.open === false) {
+    const password = String(req.body.password || "");
+
+    if (!group.passwordHash || !password ||
+        !(await bcrypt.compare(password, group.passwordHash))) {
+      return res.status(403).json({
+        error: "Incorrect group password."
+      });
+    }
+  }
+
+  group.memberIds = Array.isArray(group.memberIds)
+    ? group.memberIds : [];
+
+  group.messages = Array.isArray(group.messages)
+    ? group.messages : [];
+
+  if (!group.memberIds.includes(player.id)) {
+    group.memberIds.push(player.id);
+  }
+
+  await save();
+
+  res.json({
+    ok: true,
+    group: { id: group.id, name: group.name }
+  });
+}));
+
+app.get("/api/player/groups/:id/messages", auth, playerOnly,
+(req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "Join this group before opening its chat."
+    });
+  }
+
+  res.json({
+    messages: (group.messages || []).slice(-500)
+  });
+});
+
+app.post("/api/player/groups/:id/messages", auth, playerOnly,
+asyncRoute(async (req, res) => {
+  const player = findPlayer(req.user.id);
+  const group = findPlayerGroup(req.params.id);
+  const message = clean(req.body.message);
+
+  if (!player || player.status !== "ACTIVE") {
+    return res.status(403).json({ error: "Account unavailable." });
+  }
+
+  if (!group) {
+    return res.status(404).json({ error: "Group not found." });
+  }
+
+  if (!(group.memberIds || []).includes(player.id)) {
+    return res.status(403).json({
+      error: "Join this group before sending messages."
+    });
+  }
+
+  if (!message || message.length > 1000) {
+    return res.status(400).json({
+      error: "Message must contain 1 to 1000 characters."
+    });
+  }
+
+  group.messages = Array.isArray(group.messages)
+    ? group.messages : [];
+
+  const record = {
+    id: id(),
+    playerId: player.id,
+    authorName: player.name,
+    message,
+    createdAt: new Date().toISOString()
+  };
+
+  group.messages.push(record);
+
+  if (group.messages.length > 500) {
+    group.messages = group.messages.slice(-500);
+  }
+
+  await save();
+
+  res.status(201).json({
+    ok: true,
+    message: record
+  });
+}));
 // CREATE PLAYER
 app.post("/api/players", auth, ownerOnly,
 asyncRoute(async (req, res) => {
