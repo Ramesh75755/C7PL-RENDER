@@ -392,6 +392,15 @@ app.get("/api/dashboard", auth, ownerOnly, (_, res) => {
   });
 });
 
+// PLAYER MATCH HISTORY
+app.get("/api/player/matches", auth, playerOnly, (req, res) => {
+  const matches = [...db.matches].sort((a, b) =>
+    String(b.date || b.createdAt || "").localeCompare(
+      String(a.date || a.createdAt || "")
+    )
+  );
+  res.json({ matches });
+});
 // PLAYER PROFILE
 app.get("/api/player/me", auth, playerOnly, (req, res) => {
   const p = findPlayer(req.user.id);
@@ -1019,4 +1028,5 @@ async function initialize() {
 }
 
 module.exports = { app, initialize };
+
 
