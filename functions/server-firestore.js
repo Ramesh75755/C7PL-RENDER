@@ -158,9 +158,20 @@ function pointsTable() {
     rows.map(x => [x.code, x])
   );
 
-  for (const m of db.matches.filter(
-    x => x.status === "COMPLETED"
-  )) {
+  const pointsResetAt = db.pointsResetAt
+    ? Date.parse(db.pointsResetAt) : 0;
+
+  for (const m of db.matches.filter(match => {
+    if (match.status !== "COMPLETED") return false;
+    if (!pointsResetAt) return true;
+
+    const completedTime = Date.parse(
+      match.pointsCountedAt || match.completedAt || ""
+    );
+
+    return Number.isFinite(completedTime) &&
+      completedTime >= pointsResetAt;
+  })) {
     const a = map[m.teamA];
     const b = map[m.teamB];
 
@@ -897,6 +908,8 @@ asyncRoute(async (req, res) => {
     result: winner,
     completedAt: winner ? new Date().toISOString() : null,
     pointsCountedAt: winner ? new Date().toISOString() : null,
+    completedAt: winner ? new Date().toISOString() : null,
+    pointsCountedAt: winner ? new Date().toISOString() : null,
     activeInnings: 0
   };
 
@@ -1063,6 +1076,11 @@ asyncRoute(async (req, res) => {
 
   m.status = "COMPLETED";
 
+
+
+  m.completedAt = new Date().toISOString();
+
+  m.pointsCountedAt = m.completedAt;
   log("MATCH_COMPLETED", m.id);
   await save();
 
