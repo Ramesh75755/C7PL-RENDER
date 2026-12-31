@@ -556,276 +556,171 @@ table {
 }
 </style><!-- C7PL-REFERENCE-NEWYEAR-2027 -->
 <style id="c7pl-reference-newyear-theme">
-
 :root {
- --ink:#45463b !important;
- --muted:#777568 !important;
- --sage:#dce5d1 !important;
- --sage2:#eaf0df !important;
- --cream:#fff7ec !important;
- --gold:#d4a84f !important;
- --deep:#294b35 !important;
- --line:#e7d4b5 !important;
- --white:#fffaf1 !important;
- --red:#a6534b !important;
- --green:#54774c !important;
+ --ink:#45483e;
+ --muted:#858779;
+ --cream:#fffaf0;
+ --sage:#dce8d8;
+ --sage2:#eaf0e3;
+ --gold:#d5b477;
+ --deep:#315447;
+ --line:#e6dcc8;
+ --red:#bd624b;
+ --green:#64866b;
 }
 
-html {
- background:#f7ecdf !important;
-}
+html {background:#eee6d9!important}
 
 body {
- color:#45463b !important;
+ color:var(--ink)!important;
  background:
-  radial-gradient(ellipse at 50% 0%,rgba(249,207,184,.62),transparent 42%),
-  radial-gradient(ellipse at 100% 32%,rgba(204,220,183,.58),transparent 36%),
-  radial-gradient(ellipse at 0% 80%,rgba(215,204,226,.30),transparent 35%),
-  linear-gradient(145deg,#fff5e9,#e9efdf 58%,#f9e9dd) !important;
+ radial-gradient(ellipse at 10% 15%,#dce8d8 0%,transparent 38%),
+ radial-gradient(ellipse at 90% 80%,#f4dfc5 0%,transparent 40%),
+ linear-gradient(135deg,#f7f1e7,#e8eddf,#fff8ed)!important;
 }
 
-/* New Year announcement */
-
+/* New Year banner */
 body::before {
- content:"✦  Happy New Year 2027  ✦  Welcoming 365 days of fresh starts, peace, good health, and abundant blessings.";
+ content:"✦  HAPPY NEW YEAR 2027  ✦  A NEW SEASON BEGINS";
  display:block;
  position:relative;
- z-index:2;
- width:100%;
- box-sizing:border-box;
+ z-index:5;
  padding:13px 10px;
  text-align:center;
- color:#fff4d9;
+ color:#fff5df;
  font-weight:900;
- font-size:clamp(10px,2vw,13px);
- letter-spacing:1px;
- line-height:1.6;
- background:
-  radial-gradient(circle at 10% 50%,rgba(255,225,147,.32),transparent 12%),
-  radial-gradient(circle at 90% 50%,rgba(255,225,147,.32),transparent 12%),
-  linear-gradient(100deg,#294b35,#627b4d,#b18c4b,#627b4d,#294b35);
- border-bottom:2px solid #e4c47b;
- box-shadow:0 4px 15px rgba(83,75,49,.12);
+ font-size:12px;
+ letter-spacing:2px;
+ background:linear-gradient(100deg,#315447,#66836a,#b18c53,#66836a,#315447);
+ border-bottom:2px solid #d5b477;
+ box-shadow:0 4px 18px #31544722;
 }
 
-/* Headings and navigation */
-
-header,
-.topbar,
-.nav,
-nav,
-#ownerTabs,
-.ownerTabs {
- color:#fff5df !important;
- background:linear-gradient(110deg,#294b35,#55744b) !important;
- border-color:#d5b56e !important;
+/* Main navigation */
+header,.topbar,.nav,nav,#ownerTabs,.ownerTabs {
+ color:#fff8e9!important;
+ background:linear-gradient(110deg,#315447,#55765d)!important;
+ border-color:#d5b477!important;
 }
 
-header h1,
-header h2,
-header h3,
-header small {
- color:#fff4d9 !important;
+header h1,header h2,header h3 {
+ color:#fff5df!important;
 }
 
-nav button,
-#ownerTabs button,
-.ownerTabs button {
- color:#fff5e6 !important;
+/* Main cards */
+.panel,.player,.card,.stat,.match,.notice,
+.section,.chatbox,#auth,#dashboard>.card {
+ color:var(--ink)!important;
+ background:linear-gradient(145deg,#fffdf6,#f5f0e4)!important;
+ border:1px solid #e2d5bc!important;
+ border-radius:20px!important;
+ box-shadow:0 9px 28px #526a5018!important;
 }
 
-/* Cream cards */
-
-.panel,
-.player,
-.card,
-.stat,
-.match,
-.notice,
-.section,
-.chatbox,
-#auth,
-#dashboard > .card {
- color:#45463b !important;
- background:linear-gradient(145deg,#fffaf2,#f8f0df) !important;
- border:1px solid #e3d0ad !important;
- border-radius:15px;
- box-shadow:0 7px 23px rgba(91,76,48,.10) !important;
-}
-
-/* Card titles */
-
-h1,h2,h3,h4,
-.panel h1,.panel h2,.panel h3,
-.card h1,.card h2,.card h3 {
- color:#35563c !important;
-}
-
-p,span,label,td {
- color:inherit;
-}
-
-.muted,
-small.muted,
-p.muted {
- color:#787466 !important;
+/* Headings */
+h1,h2,h3,h4 {
+ color:var(--deep)!important;
 }
 
 /* Buttons */
-
 button {
- color:#fff9ec !important;
- background:linear-gradient(120deg,#4a704b,#294b35) !important;
- border:1px solid #cda954 !important;
- border-radius:10px;
- box-shadow:0 4px 12px rgba(64,79,49,.15) !important;
+ color:#fff9e9!important;
+ background:linear-gradient(120deg,#66836a,#315447)!important;
+ border:1px solid #d5b477!important;
+ border-radius:12px!important;
+ box-shadow:0 4px 12px #31544718!important;
+ transition:all .25s ease!important;
 }
 
 button:hover {
- filter:brightness(1.08);
- box-shadow:0 0 14px rgba(210,169,83,.25) !important;
+ transform:translateY(-2px);
+ box-shadow:0 7px 18px #d5b47755!important;
 }
 
-button.alt,
-button.secondary {
- color:#385b3d !important;
- background:#f1e5ca !important;
- border:1px solid #d8bd82 !important;
+button.alt,button.secondary {
+ color:#365447!important;
+ background:#f0e7d4!important;
 }
 
 button.red {
- color:#fff4ee !important;
- background:#a6534b !important;
+ background:#ad594c!important;
 }
 
-button.green {
- color:#fff !important;
- background:#55794c !important;
+/* Form fields */
+input,select,textarea {
+ color:#45483e!important;
+ background:#fffdf7!important;
+ border:1px solid #d9d5c4!important;
+ border-radius:11px!important;
 }
 
-/* Inputs */
-
-input,
-select,
-textarea {
- color:#45463b !important;
- background:#fffdf8 !important;
- border:1px solid #d9c9a9 !important;
- border-radius:9px;
+input:focus,select:focus,textarea:focus {
+ outline:2px solid #a9bd9e!important;
 }
 
-input::placeholder,
-textarea::placeholder {
- color:#99917f !important;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
- outline:2px solid #d5b56e !important;
-}
-
-/* Points table */
-
+/* Tables */
 table {
- color:#45463b !important;
- border-color:#e4d5b9 !important;
+ color:var(--ink)!important;
+ border-color:var(--line)!important;
 }
 
 th {
- color:#fff5df !important;
- background:#456647 !important;
+ color:#fff8e9!important;
+ background:#45664e!important;
 }
 
 td {
- color:#45463b !important;
- border-color:#e8dcc8 !important;
+ border-color:#e8dfcf!important;
 }
 
 tr:nth-child(even) td {
- background:#f3eddf !important;
+ background:#f1f1e6!important;
 }
 
-/* Status badges */
-
-.badge {
- border:1px solid #dfcda9 !important;
-}
-
-.badge.active,
-.badge.success {
- color:#315d38 !important;
- background:#e0ecd9 !important;
+/* Status */
+.badge.active,.badge.success {
+ color:#315d38!important;
+ background:#e0ecd9!important;
 }
 
 .badge.pending {
- color:#76551f !important;
- background:#f8e9be !important;
+ color:#76551f!important;
+ background:#f8e9be!important;
 }
 
-.badge.blocked,
-.badge.failed {
- color:#8c4038 !important;
- background:#f4ddd6 !important;
+.badge.blocked,.badge.failed {
+ color:#8c4038!important;
+ background:#f4ddd6!important;
 }
 
-/* Player New Year hero */
-
-#c7pl-2027-hero {
- color:#38543c !important;
- background:
-  radial-gradient(ellipse at 50% 0%,#fff5d9,transparent 65%),
-  linear-gradient(120deg,#e8efdc,#f9e1d2,#f5eacb) !important;
- border:1px solid #d6b66e !important;
- border-radius:18px !important;
- box-shadow:0 8px 25px rgba(91,76,48,.13) !important;
-}
-
-#c7pl-2027-hero h1,
-#c7pl-2027-hero h2,
-#c7pl-2027-hero h3,
-#c7pl-2027-hero p {
- color:#35563c !important;
-}
-
-#c7pl-2027-hero button {
- color:#fff8e8 !important;
-}
-
-/* Decorative background watermark */
-
+/* Botanical decorative watermark */
 body::after {
- content:"❀  ✦  2027  ✦  ❀";
+ content:"❀  2027  ❀";
  position:fixed;
- right:12px;
- bottom:8px;
+ right:14px;
+ bottom:10px;
  z-index:0;
  pointer-events:none;
- color:#a28c58;
- font-size:clamp(24px,5vw,54px);
+ color:#55765d;
+ font-size:clamp(25px,5vw,55px);
  font-weight:900;
  opacity:.10;
 }
 
-a {
- color:#476c48 !important;
-}
+a {color:#52764f!important}
 
-hr {
- border-color:#e3d4b8 !important;
-}
+hr {border-color:#e3d4b8!important}
 
 @media(max-width:600px) {
  body::before {
   font-size:10px;
-  letter-spacing:.35px;
-  padding:10px 7px;
+  letter-spacing:1px;
+  padding:11px 5px;
  }
  .panel,.player,.card,.stat {
-  border-radius:12px;
+  border-radius:15px!important;
  }
 }
-
 </style>
 </head><body class="c7pl-newyear">
 <div id="c7pl-newyear-intro" role="dialog" aria-label="C7PL New Year 2027 intro">
