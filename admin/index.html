@@ -83,7 +83,295 @@ th{color:#718366;font-size:11px;letter-spacing:.1em}
 .community-form input{margin:6px 0 12px}
 
 </style>
-</head>
+<!-- C7PL-ADMIN-NEWYEAR-2027 -->
+<style id="c7pl-admin-newyear-2027">
+
+:root {
+    --ink: #f0ead8;
+    --muted: #a9b9a9;
+    --sage: #173c2b;
+    --sage2: #204b35;
+    --cream: #081b13;
+    --gold: #d6b66e;
+    --deep: #071710;
+    --line: rgba(214,182,110,.25);
+    --white: #10291d;
+    --red: #e58c80;
+    --green: #a9d4a1;
+}
+
+html {
+    min-height: 100%;
+    background: #06140e;
+}
+
+body {
+    min-height: 100vh;
+    color: #f0ead8 !important;
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(31,92,57,.38), transparent 42%),
+        radial-gradient(ellipse at 90% 15%, rgba(174,133,49,.12), transparent 35%),
+        linear-gradient(145deg,#06140e,#0a2116 52%,#06130d) !important;
+    background-attachment: fixed !important;
+}
+
+/* NEW YEAR TOP BANNER */
+
+body::before {
+    content: "✦  C7PL  •  HAPPY NEW YEAR 2027  •  A NEW SEASON BEGINS  ✦";
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 8px;
+    text-align: center;
+    color: #f3d994;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg,#102b1d,#254b30,#102b1d);
+    border-bottom: 1px solid rgba(214,182,110,.45);
+    text-shadow: 0 0 12px rgba(214,182,110,.45);
+}
+
+/* DECORATIVE 2027 WATERMARK */
+
+body::after {
+    content: "2027";
+    position: fixed;
+    right: 18px;
+    bottom: 5px;
+    z-index: 0;
+    pointer-events: none;
+    color: #d6b66e;
+    font-size: clamp(65px,13vw,150px);
+    font-weight: 1000;
+    letter-spacing: -7px;
+    opacity: .045;
+}
+
+/* HEADERS AND NAVIGATION */
+
+header,
+.header,
+.topbar,
+.brand {
+    color: #f3ead4 !important;
+    background: linear-gradient(120deg,#102c1d,#1b402a) !important;
+    border-color: var(--line) !important;
+}
+
+nav,
+#ownerTabs,
+.ownerTabs {
+    background: rgba(8,27,18,.96) !important;
+    border-color: var(--line) !important;
+}
+
+nav button,
+#ownerTabs button,
+.ownerTabs button {
+    color: #d9dfcf !important;
+}
+
+nav button:hover,
+#ownerTabs button:hover,
+.ownerTabs button:hover {
+    color: #f3d994 !important;
+    background: rgba(214,182,110,.12) !important;
+}
+
+/* PANELS AND CARDS */
+
+.panel,
+.player,
+.card,
+.stat,
+.notice,
+.tab .panel {
+    color: #f0ead8 !important;
+    background: linear-gradient(145deg,rgba(20,51,34,.97),rgba(10,31,21,.98)) !important;
+    border: 1px solid rgba(214,182,110,.23) !important;
+    border-radius: 15px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.23) !important;
+}
+
+.panel h1,
+.panel h2,
+.panel h3,
+.player h1,
+.player h2,
+.player h3,
+h1,
+h2,
+h3 {
+    color: #e2c77f !important;
+}
+
+.muted,
+small.muted,
+p.muted {
+    color: #a9b9a9 !important;
+}
+
+/* BUTTONS */
+
+button {
+    color: #14281b !important;
+    background: linear-gradient(120deg,#ead49a,#bd9851) !important;
+    border: 1px solid rgba(255,226,157,.35) !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2) !important;
+    transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+
+button:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgba(214,182,110,.22) !important;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+button.alt,
+button.secondary {
+    color: #ead49a !important;
+    background: #183b29 !important;
+    border: 1px solid rgba(214,182,110,.38) !important;
+    box-shadow: none !important;
+}
+
+button.red {
+    color: #ffe3dc !important;
+    background: #71352d !important;
+    border-color: #a85b4e !important;
+}
+
+button.green {
+    color: #e5f5df !important;
+    background: #285638 !important;
+    border-color: #6c9b6d !important;
+}
+
+/* INPUTS AND FORMS */
+
+input,
+select,
+textarea {
+    color: #f4eedf !important;
+    background: #091c13 !important;
+    border: 1px solid rgba(214,182,110,.34) !important;
+    border-radius: 9px;
+    accent-color: #d6b66e;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #879b89 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid rgba(214,182,110,.55) !important;
+    border-color: #d6b66e !important;
+}
+
+label {
+    color: #e4d6ae !important;
+}
+
+/* TABLES */
+
+table {
+    color: #f0ead8 !important;
+    border-color: rgba(214,182,110,.2) !important;
+}
+
+th {
+    color: #f2d58e !important;
+    background: #183b29 !important;
+}
+
+td {
+    color: #e7e5d7 !important;
+    border-color: rgba(214,182,110,.14) !important;
+}
+
+tr:nth-child(even) td {
+    background: rgba(255,255,255,.025);
+}
+
+.scroll {
+    border-color: rgba(214,182,110,.22) !important;
+}
+
+/* STATUS BADGES */
+
+.badge {
+    border: 1px solid rgba(214,182,110,.25) !important;
+}
+
+.badge.active,
+.badge.success {
+    color: #d8f0cc !important;
+    background: #245333 !important;
+}
+
+.badge.pending {
+    color: #ffe3a2 !important;
+    background: #59451d !important;
+}
+
+.badge.blocked,
+.badge.failed {
+    color: #ffd6ce !important;
+    background: #642f2a !important;
+}
+
+/* DIVIDERS AND LINKS */
+
+hr,
+.divider {
+    border-color: rgba(214,182,110,.2) !important;
+}
+
+a {
+    color: #e6c97f !important;
+}
+
+/* SUBTLE GOLD GLOW */
+
+.panel,
+.player {
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.panel:hover,
+.player:hover {
+    border-color: rgba(214,182,110,.42) !important;
+}
+
+/* KEEP EXISTING RESPONSIVE LAYOUT */
+
+.hidden {
+    display: none !important;
+}
+
+@media(max-width:700px) {
+    body::before {
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 10px 5px;
+    }
+
+    .panel,
+    .player,
+    .card {
+        border-radius: 12px;
+    }
+}
+
+</style></head>
 <body>
 <div id="intro">
  <div class="introbox">
