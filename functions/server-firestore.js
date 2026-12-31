@@ -260,6 +260,12 @@ app.post("/api/auth/register", asyncRoute(async (req, res) => {
   const password = String(req.body.password || "");
   const teamCode = clean(req.body.teamCode);
 
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      error: "JWT_SECRET is missing on the server."
+    });
+  }
+
   if (
     !name ||
     !email ||
@@ -283,7 +289,7 @@ app.post("/api/auth/register", asyncRoute(async (req, res) => {
     email,
     teamCode,
     passwordHash: await bcrypt.hash(password, 10),
-    status: "PENDING",
+    status: "ACTIVE",
     role: ["Batter", "Bowler", "All-rounder"].includes(req.body.role)
       ? req.body.role : "Batter",
     performances: [],
@@ -294,11 +300,27 @@ app.post("/api/auth/register", asyncRoute(async (req, res) => {
 
   db.players.push(player);
   log("PLAYER_SELF_REGISTERED", email, "player");
-  await save();
+
+  const user = {
+    role: "player",
+    id: player.id,
+    email: player.email,
+    teamCode: player.teamCode
+  };
+
+  await recordLogin(user, req, true);
 
   res.status(201).json({
     ok: true,
-    message: "Registration submitted. Wait for Owner approval."
+    message: "Account created successfully. Welcome to C7PL!",
+    token: tokenFor(user),
+    user: {
+      role: "player",
+      id: player.id,
+      name: player.name,
+      email: player.email,
+      teamCode: player.teamCode
+    }
   });
 }));
 
