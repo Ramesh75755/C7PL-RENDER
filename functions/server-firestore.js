@@ -1136,31 +1136,110 @@ asyncRoute(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// UPDATE TEAM CAPTAIN
-app.patch("/api/teams/:code", auth, ownerOnly,
+// CREATE TEAM
+app.post("/api/teams", auth, ownerOnly,
 asyncRoute(async (req, res) => {
-  const t = db.teams.find(
-    x => x.code === req.params.code
-  );
+  const code = clean(req.body.code).toUpperCase();
+  const name = clean(req.body.name);
   const captain = clean(req.body.captain);
 
-  if (!t) {
+  if (!/^[A-Z0-9]{2,6}$/.test(code)) {
+    return res.status(400).json({
+      error: "Team code must contain 2-6 letters or numbers."
+    });
+  }
+
+  if (!name || name.length > 40) {
+    return res.status(400).json({
+      error: "Enter a team name (maximum 40 characters)."
+    });
+  }
+
+  if (db.teams.some(t => String(t.code).toUpperCase() === code)) {
+    return res.status(409).json({
+      error: "This team code already exists."
+    });
+  }
+
+  if (db.teams.some(
+    t => clean(t.name).toLowerCase() === name.toLowerCase()
+  )) {
+    return res.status(409).json({
+      error: "This team name already exists."
+    });
+  }
+
+  const team = { code, name, captain };
+  db.teams.push(team);
+
+  log("TEAM_CREATED", `${code}: ${name}`);
+  await save();
+
+  res.status(201).json({ team });
+}));
+
+// UPDATE TEAM NAME OR CAPTAIN
+app.patch("/api/teams/:code", auth, ownerOnly,
+asyncRoute(async (req, res) => {
+  const code = clean(req.params.code).toUpperCase();
+
+  const team = db.teams.find(
+    t => String(t.code).toUpperCase() === code
+  );
+
+  if (!team) {
     return res.status(404).json({
       error: "Team not found."
     });
   }
 
-  if (!captain) {
+  const body = req.body || {};
+  const hasName = Object.prototype.hasOwnProperty.call(body, "name");
+  const hasCaptain = Object.prototype.hasOwnProperty.call(body, "captain");
+
+  if (!hasName && !hasCaptain) {
     return res.status(400).json({
-      error: "Captain name is required."
+      error: "No team information was provided."
     });
   }
 
-  t.captain = captain;
-  log("CAPTAIN_UPDATED", `${t.code}: ${captain}`);
+  if (hasName) {
+    const name = clean(body.name);
+
+    if (!name || name.length > 40) {
+      return res.status(400).json({
+        error: "Enter a valid team name."
+      });
+    }
+
+    if (db.teams.some(
+      t => t.code !== team.code &&
+      clean(t.name).toLowerCase() === name.toLowerCase()
+    )) {
+      return res.status(409).json({
+        error: "This team name is already being used."
+      });
+    }
+
+    team.name = name;
+  }
+
+  if (hasCaptain) {
+    const captain = clean(body.captain);
+
+    if (!captain || captain.length > 50) {
+      return res.status(400).json({
+        error: "Enter a valid captain name."
+      });
+    }
+
+    team.captain = captain;
+  }
+
+  log("TEAM_UPDATED", `${team.code}: ${team.name}`);
   await save();
 
-  res.json({ team: t });
+  res.json({ team });
 }));
 
 // SAVE PLAYER PERFORMANCE
