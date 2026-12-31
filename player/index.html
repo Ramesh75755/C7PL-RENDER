@@ -466,6 +466,94 @@ body.c7pl-newyear .more-nav-menu button {
 }
 /* ===== END C7PL NEW YEAR 2027 ===== */
 
+</style><!-- C7PL-PORTRAIT-916-2027 -->
+<style id="c7pl-portrait-layout">
+html {
+    min-height: 100%;
+    background: #020806;
+}
+
+body {
+    width: min(100vw, 56.25dvh, 480px);
+    height: min(100dvh, 177.7778vw, 853.333px);
+    aspect-ratio: 9 / 16;
+    margin: 0 auto !important;
+    box-sizing: border-box;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-left: 1px solid rgba(212, 175, 85, .2);
+    border-right: 1px solid rgba(212, 175, 85, .2);
+    box-shadow: 0 0 45px rgba(0, 0, 0, .65);
+    overscroll-behavior-y: contain;
+}
+
+body > header {
+    width: 100%;
+    box-sizing: border-box;
+    gap: 10px;
+}
+
+body > main {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+}
+
+.card {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+input, select, textarea, button {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+#dashboard .tabs,
+#auth .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#dashboard .tabs button,
+#auth .tabs button {
+    min-width: 0;
+    white-space: normal;
+}
+
+table {
+    max-width: 100%;
+}
+
+.section .card {
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    body {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: none;
+        aspect-ratio: auto;
+        margin: 0 !important;
+        border: 0;
+        box-shadow: none;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    body > main {
+        padding: 10px;
+    }
+}
 </style></head><body class="c7pl-newyear">
 <div id="c7pl-newyear-intro" role="dialog" aria-label="C7PL New Year 2027 intro">
   <div class="intro-stars"></div>
