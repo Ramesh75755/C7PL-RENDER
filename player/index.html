@@ -1,8 +1,130 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C7PL Player Hub</title><style>
 :root{--bg:#f5f1df;--panel:#fffdf5;--line:#d6ddcb;--gold:#c6a86b;--text:#35463e;--muted:#77867b;--green:#587b5b}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf0df,#f5f1df 55%,#dce5d1);color:var(--text);font:15px Arial,sans-serif;min-height:100vh}header{padding:18px max(20px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;background:#f5f1dfed;border-bottom:1px solid var(--line);position:sticky;top:0}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{max-width:1100px;margin:28px auto;padding:0 16px}.card{background:#fffdf5ed;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 14px 35px #0003}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#edf0df;border:1px solid var(--line);padding:16px;border-radius:13px}.stat b{display:block;color:var(--gold);font-size:27px;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;border-radius:9px;border:1px solid var(--line);background:#fffdf5;color:var(--text)}button{border:0;border-radius:10px;padding:11px 16px;background:var(--gold);color:#fffdf5;font-weight:bold;cursor:pointer;margin:4px}button.secondary{background:var(--green);color:white;border:1px solid var(--line)}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.chatbox{height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#edf0df;margin:12px 0}.chatmsg{background:#fffdf5;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;max-width:85%}.chatmsg.mine{margin-left:auto;background:#e5ecd9}.chatmsg small{display:block;margin-top:5px}.chatform{display:flex;gap:8px;align-items:center}.chatform input{margin:0;flex:1}.player{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.status{color:var(--gold);min-height:20px}label{display:block;color:var(--muted)}a{color:var(--gold)}.auth{max-width:460px;margin:9vh auto}.auth button{width:100%}h2,h3{color:var(--gold)}img.postimg{max-width:100%;max-height:300px;border-radius:12px}@media(max-width:600px){header{padding:15px}.card{padding:15px}}
+
+/* C7PL MOBILE THREE-DOT NAVIGATION */
+.player-nav .desktop-nav-links {
+  display: contents;
+}
+
+.player-nav .more-nav {
+  display: none;
+  position: relative;
+}
+
+.player-nav .more-nav > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 46px;
+  padding: 11px 17px;
+  border-radius: 12px;
+  background: #55785f;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.player-nav .more-nav > summary::-webkit-details-marker {
+  display: none;
+}
+
+.player-nav .more-nav[open] > summary {
+  background: #c5a76a;
+}
+
+.player-nav .more-nav-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 9999;
+  width: min(250px, calc(100vw - 40px));
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #d9dfd2;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+
+.player-nav .more-nav-menu button {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: #edf3e9;
+  color: #355d43;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .player-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 9px;
+  }
+
+  .player-nav .desktop-nav-links {
+    display: none !important;
+  }
+
+  .player-nav .more-nav {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .player-nav > button[data-section="home"] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 761px) {
+  .player-nav .desktop-nav-links {
+    display: contents;
+  }
+
+  .player-nav .more-nav {
+    display: none !important;
+  }
+}
+/* END C7PL MOBILE NAVIGATION */
+
 </style></head><body><header><div><h1>C7PL PLAYER HUB</h1><small>PLAYER PORTAL | CLASS 7 PREMIUM LEAGUE</small></div><button id="logout" class="secondary hidden">LOG OUT</button></header>
 <main><section id="auth" class="card auth"><h2>Player Sign In</h2><div class="tabs"><button id="loginTab">SIGN IN</button><button id="registerTab" class="secondary">CREATE ACCOUNT</button></div><form id="loginForm"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button>SIGN IN</button></form><form id="registerForm" class="hidden"><label>Full Name</label><input id="regName" required><label>Email</label><input id="regEmail" type="email" required><label>Team</label><select id="regTeam"><option value="GL">God Like (GL)</option><option value="KBS">Knight Bullet Squad (KBS)</option><option value="LSK">Lion Super King (LSK)</option><option value="WK">King Warrior (WK)</option></select><label>Playing Role</label><select id="regRole"><option>Batter</option><option>Bowler</option><option>All-rounder</option></select><label>Password (8+ characters)</label><input id="regPassword" type="password" minlength="8" required><button>CREATE ACCOUNT</button></form><p id="authStatus" class="status"></p><p class="muted">Create your player account. Your account will be available after approval by the league owner.</p></section>
-<section id="dashboard" class="hidden"><div class="card"><h2 id="welcome">Player Dashboard</h2><div class="tabs"><button data-section="home">Dashboard</button><button data-section="leaderboard" class="secondary">Leaderboard</button><button data-section="groups" class="secondary">My Groups</button><button data-section="community" class="secondary">Community</button><button data-section="points" class="secondary">Points Table</button><button data-section="fixtures" class="secondary">Fixtures & Results</button><button data-section="directory" class="secondary">Player Directory</button></div></div>
+<section id="dashboard" class="hidden"><div class="card"><h2 id="welcome">Player Dashboard</h2><div class="tabs player-nav">
+ <button data-section="home">Dashboard</button>
+
+ <div class="desktop-nav-links">
+  <button data-section="leaderboard" class="secondary">Leaderboard</button>
+  <button data-section="groups" class="secondary">My Groups</button>
+  <button data-section="community" class="secondary">Community</button>
+  <button data-section="points" class="secondary">Points Table</button>
+  <button data-section="fixtures" class="secondary">Fixtures & Results</button>
+  <button data-section="directory" class="secondary">Player Directory</button>
+ </div>
+
+ <details class="more-nav">
+  <summary aria-label="More navigation">? MORE</summary>
+  <div class="more-nav-menu">
+   <button type="button" data-section="leaderboard" class="secondary">Leaderboard</button>
+   <button type="button" data-section="groups" class="secondary">My Groups</button>
+   <button type="button" data-section="community" class="secondary">Community</button>
+   <button type="button" data-section="points" class="secondary">Points Table</button>
+   <button type="button" data-section="fixtures" class="secondary">Fixtures & Results</button>
+   <button type="button" data-section="directory" class="secondary">Player Directory</button>
+  </div>
+ </details>
+</div></div>
 <div id="home" class="section"><div class="card"><h3>PLAYER PROFILE & CAREER</h3><div id="profile"></div><div class="grid"><div><label>Player Name</label><input id="myName"></div><div><label>Jersey Number</label><input id="myJersey" maxlength="3" inputmode="numeric"></div></div><button id="saveProfile">SAVE PROFILE</button><span id="profileStatus" class="status"></span></div><div class="card"><h3>RECORD MATCH PERFORMANCE</h3><p class="muted">Record your match statistics here. Your performance history and rankings will update when the entry is saved.</p><form id="performanceForm"><div class="grid"><div><label>Match / Opponent</label><input id="perfMatch" maxlength="80" placeholder="e.g. GL vs KBS"></div><div><label>Runs</label><input id="perfRuns" type="number" min="0" max="500" value="0" required></div><div><label>Wickets</label><input id="perfWickets" type="number" min="0" max="10" value="0" required></div><div><label>Fours</label><input id="perfFours" type="number" min="0" max="50" value="0" required></div><div><label>Sixes</label><input id="perfSixes" type="number" min="0" max="50" value="0" required></div><div><label>Balls Faced</label><input id="perfBalls" type="number" min="0" max="500" value="0" required></div></div><button type="submit">SAVE PERFORMANCE</button><span id="performanceStatus" class="status"></span></form></div><div class="card"><h3>TEAM STATISTICS</h3><div id="teamStats"></div></div><div class="card"><h3>MATCH HISTORY</h3><div id="matches"></div></div></div>
 <div id="leaderboard" class="section hidden"><div class="card"><h3>PLAYER LEADERBOARD</h3><div id="totals" class="grid"></div><h3>RUNS RANKING</h3><div id="runs"></div><h3>WICKETS RANKING</h3><div id="wickets"></div></div></div>
 <div id="groups" class="section hidden"><div class="card"><h3>MY GROUPS</h3><p class="muted">Your team group and the league's open groups are listed here.</p><div id="groupsList"></div><div id="groupChat" class="hidden"><h3 id="chatTitle">GROUP CHAT</h3><div id="chatMessages" class="chatbox" aria-live="polite"></div><form id="chatForm" class="chatform"><input id="chatInput" maxlength="1000" placeholder="Type your message..." required><button>SEND</button></form><p id="chatStatus" class="status"></p><button type="button" class="secondary" id="backGroups">BACK TO GROUP LIST</button></div></div></div>
@@ -50,4 +172,26 @@ $('performanceForm').onsubmit=async e=>{e.preventDefault();$('performanceStatus'
 $('saveProfile').onclick=async()=>{try{await api('/player/me',{method:'PATCH',body:JSON.stringify({name:$('myName').value.trim(),jersey:$('myJersey').value.trim()})});$('profileStatus').textContent='Your profile has been saved.';await openDashboard()}catch(e){$('profileStatus').textContent=e.message}};
 $('postForm').onsubmit=async e=>{e.preventDefault();$('postStatus').textContent='Publishing...';try{let image='';const f=$('postImage').files[0];if(f){if(f.size>650000)throw Error('Image must be smaller than 650 KB.');image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)})}await api('/community/posts',{method:'POST',body:JSON.stringify({text:$('postText').value.trim(),link:$('postLink').value.trim(),image})});$('postForm').reset();$('postStatus').textContent='Your post has been published.';await loadFeed()}catch(e){$('postStatus').textContent=e.message}};
 document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));$(b.dataset.section).classList.remove('hidden')});function logout(){if(chatTimer)clearInterval(chatTimer);chatTimer=null;activeChatGroup=null;token='';user=null;localStorage.removeItem('c7pl_player_token');localStorage.removeItem('c7pl_player_user');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('auth').classList.remove('hidden')}$('logout').onclick=logout;if(token&&user?.role==='player')openDashboard();
-</script></body></html>
+</script>
+<script>
+(() => {
+  const menu = document.querySelector(".more-nav");
+  if (!menu) return;
+
+  menu.querySelectorAll("[data-section]").forEach(button => {
+    button.addEventListener("click", () => {
+      menu.open = false;
+    });
+  });
+
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") menu.open = false;
+  });
+})();
+</script>
+
+</body></html>
